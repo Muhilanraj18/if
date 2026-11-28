@@ -23,46 +23,62 @@ const PROCESS_STEPS = [
 
 export default function HowWeBuild() {
   const sectionRef = useRef<HTMLElement>(null);
+  const glowPathRef = useRef<SVGPathElement>(null);
   const pathRef = useRef<SVGPathElement>(null);
   const [selectedStep, setSelectedStep] = useState<number>(0);
 
   useGSAP(
     () => {
-      // 1. Draw the squiggly line on scroll
-      if (pathRef.current) {
-        const length = pathRef.current.getTotalLength();
-        gsap.set(pathRef.current, { strokeDasharray: length, strokeDashoffset: length });
-        
-        gsap.to(pathRef.current, {
-          strokeDashoffset: 0,
-          ease: "none",
-          scrollTrigger: {
-            trigger: ".process-container",
-            start: "top 60%",
-            end: "bottom 80%",
-            scrub: true,
-          }
-        });
-      }
+      const mm = gsap.matchMedia();
 
-      // 2. Same left/right alternating x slide-in across desktop and mobile
-      const isDesktop = typeof window !== "undefined" && window.innerWidth >= 768;
-      const nodes = gsap.utils.toArray(".process-node") as HTMLElement[];
-      nodes.forEach((node, i) => {
-        const step = PROCESS_STEPS[i];
-        const offset = isDesktop ? 50 : 28;
-        gsap.from(node, {
-          x: step.side === "left" ? -offset : offset,
-          opacity: 0,
-          duration: 0.75,
-          ease: "back.out(1.5)",
-          scrollTrigger: {
-            trigger: node,
-            start: "top 92%",
-            once: true,
-          },
-        });
-      });
+      mm.add(
+        {
+          isMobile: "(max-width: 767px)",
+          isDesktop: "(min-width: 768px)",
+        },
+        (ctx) => {
+          const { isMobile } = ctx.conditions ?? { isMobile: false };
+
+          // 1. Draw the squiggly line + lightweight neon halo smoothly on scroll (no heavy SVG drop-shadow filter)
+          const paths = [pathRef.current, glowPathRef.current].filter(Boolean) as SVGPathElement[];
+          paths.forEach((p) => {
+            const len = p.getTotalLength();
+            gsap.set(p, { strokeDasharray: len, strokeDashoffset: len });
+            gsap.to(p, {
+              strokeDashoffset: 0,
+              ease: "none",
+              scrollTrigger: {
+                trigger: ".process-container",
+                start: isMobile ? "top 72%" : "top 60%",
+                end: "bottom 80%",
+                scrub: isMobile ? 0.45 : 0.65,
+              },
+            });
+          });
+
+          // 2. Sequential one-by-one pop-in as user scrolls down both mobile & desktop
+          const nodes = gsap.utils.toArray(".process-node") as HTMLElement[];
+          nodes.forEach((node, i) => {
+            const step = PROCESS_STEPS[i];
+            const offset = isMobile ? 22 : 44;
+            gsap.from(node, {
+              x: step.side === "left" ? -offset : offset,
+              y: isMobile ? 20 : 28,
+              scale: 0.86,
+              opacity: 0,
+              duration: isMobile ? 0.55 : 0.7,
+              ease: "back.out(1.45)",
+              scrollTrigger: {
+                trigger: node,
+                start: isMobile ? "top 86%" : "top 84%",
+                once: true,
+              },
+            });
+          });
+        }
+      );
+
+      return () => mm.revert();
     },
     { scope: sectionRef }
   );
@@ -100,13 +116,20 @@ export default function HowWeBuild() {
                 strokeLinecap="round"
               />
               <path
+                ref={glowPathRef}
+                d="M120,0 C120,85 22,135 22,235 C22,345 218,385 218,495 C218,605 28,645 64,735 C86,782 120,790 120,800"
+                fill="none"
+                stroke="rgba(157,255,47,0.22)"
+                strokeWidth="12"
+                strokeLinecap="round"
+              />
+              <path
                 ref={pathRef}
                 d="M120,0 C120,85 22,135 22,235 C22,345 218,385 218,495 C218,605 28,645 64,735 C86,782 120,790 120,800"
                 fill="none"
                 stroke="var(--gsap-green)"
                 strokeWidth="4.5"
                 strokeLinecap="round"
-                style={{ filter: "drop-shadow(0 0 10px rgba(157,255,47,0.55))" }}
               />
             </svg>
           </div>
@@ -136,7 +159,7 @@ export default function HowWeBuild() {
                   {/* Node Dot / Number */}
                   <div className={`relative ${step.side === "left" ? "-mr-3.5 md:-mr-5" : "-ml-3.5 md:-ml-5"} z-10 shrink-0`}>
                     <div
-                      className={`w-11 h-11 md:w-14 md:h-14 rounded-full flex items-center justify-center font-mono font-black text-sm md:text-base transition-all duration-300 ${
+                      className={`w-12 h-12 md:w-16 md:h-16 rounded-full flex items-center justify-center font-mono font-black text-base md:text-lg transition-all duration-300 ${
                         isSelected ? "scale-110" : ""
                       }`}
                       style={{
@@ -167,7 +190,7 @@ export default function HowWeBuild() {
                       style={{ borderBottom: "1px solid rgba(255,255,255,0.06)" }}
                     >
                       <h3
-                        className={`font-sans font-black text-lg md:text-xl uppercase tracking-tight transition-colors duration-300 ${
+                        className={`font-sans font-black text-xl md:text-2xl uppercase tracking-tight transition-colors duration-300 ${
                           isSelected ? "text-[var(--gsap-green)]" : "text-[var(--light)] group-hover:text-[var(--gsap-green)]"
                         }`}
                       >
@@ -184,7 +207,7 @@ export default function HowWeBuild() {
                     </div>
                     {/* Body */}
                     <div className="px-5 py-3.5 md:px-6 md:py-4 space-y-2.5">
-                      <p className="font-mono text-sm text-[var(--light)] opacity-70 leading-relaxed">
+                      <p className="font-mono text-sm md:text-base text-[var(--light)] opacity-75 leading-relaxed">
                         {step.desc}
                       </p>
                       <div

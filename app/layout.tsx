@@ -91,9 +91,11 @@ export const metadata: Metadata = {
   ],
   icons: {
     icon: [
-      { url: `${BASE_PATH}/favicon.ico`, sizes: "any" },
+      { url: `${BASE_PATH}/brand-icon.png?v=3`, type: "image/png", sizes: "512x512" },
+      { url: `${BASE_PATH}/favicon.ico?v=3`, sizes: "any" },
     ],
-    shortcut: [`${BASE_PATH}/favicon.ico`],
+    shortcut: [`${BASE_PATH}/favicon.ico?v=3`],
+    apple: [{ url: `${BASE_PATH}/apple-icon.png?v=3`, sizes: "180x180", type: "image/png" }],
   },
   openGraph: {
     type: "website",

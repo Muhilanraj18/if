@@ -1,10 +1,9 @@
 /**
  * Services Section — Inan Labs ("// What we build" -> "WHAT WE DO")
  *
- * Natural sweeping curved SVG scroll-drawn path modeled on the organic flowing
- * reference layout, strictly rendered in the Inan Labs dark + Electric Lime palette.
- * Maintains true 1:1 curve aspect ratio (no vertical stretching or pinched spirals),
- * with exact centered icon nodes along the line and clean tap/hover tooltips.
+ * Smooth, high-FPS scroll-drawn sweeping Electric Lime path with zero per-frame
+ * React re-renders or heavy SVG drop-shadow filters. Large display typography and
+ * icon badges across mobile & desktop, popping in cleanly one-by-one as you scroll.
  */
 
 "use client";
@@ -19,9 +18,9 @@ import { trackMetaEvent } from "@/components/MetaPixel";
 
 gsap.registerPlugin(ScrollTrigger, DrawSVGPlugin);
 
-// Continuous C1-smooth wide sweeping curve in undistorted 1000 x 2150 space
+// Wide sweeping organic curve in 1000 x 2400 space — keeps nodes safely inside [430..605] so large labels never clip on mobile
 const WINDING_PATH =
-  "M 960 55 C 810 65, 635 160, 685 265 C 725 345, 815 280, 725 215 C 610 135, 315 245, 355 445 C 390 615, 505 565, 505 690 C 475 830, 860 760, 865 935 C 870 1095, 675 1075, 615 1015 C 520 920, 325 1030, 390 1200 C 440 1330, 670 1255, 645 1445 C 625 1600, 230 1630, 210 1475 C 192 1345, 345 1350, 355 1495 C 365 1645, 360 1680, 420 1735 C 495 1805, 585 1845, 520 1945 C 440 2065, 220 2075, 45 2085";
+  "M 960 55 C 790 60, 560 155, 625 270 C 670 350, 775 280, 665 205 C 510 100, 310 260, 420 490 C 480 610, 485 560, 495 745 C 510 950, 885 835, 875 1045 C 865 1225, 635 1210, 565 1135 C 470 1030, 195 1140, 325 1350 C 415 1495, 685 1390, 625 1605 C 575 1785, 165 1825, 155 1655 C 145 1510, 325 1505, 345 1675 C 365 1845, 375 1895, 465 1965 C 565 2045, 630 2090, 515 2185 C 415 2270, 220 2310, 45 2330";
 
 interface ServiceNode {
   id: string;
@@ -39,12 +38,12 @@ const SERVICE_NODES: ServiceNode[] = [
     id: "seo-marketing",
     leftWord: "SEO &",
     rightWord: "MARKETING",
-    xPct: 64.5,
+    xPct: 58.0,
     yPct: 11.2,
     tilt: -8,
     whatItDoes: "Technical SEO, Core Web Vitals optimization, and high-converting digital ad funnels.",
     icon: (
-      <svg viewBox="0 0 40 40" className="w-6 h-6 sm:w-9 sm:h-9" fill="none">
+      <svg viewBox="0 0 40 40" className="w-8 h-8 sm:w-11 sm:h-11 md:w-13 md:h-13" fill="none">
         <rect x="3" y="3" width="34" height="34" rx="9" fill="#080a09" stroke="#9dff2f" strokeWidth="2" />
         <circle cx="18" cy="18" r="7" stroke="#9dff2f" strokeWidth="2.4" />
         <path d="M23.5 23.5 L30 30" stroke="#00e5c9" strokeWidth="2.8" strokeLinecap="round" />
@@ -56,12 +55,12 @@ const SERVICE_NODES: ServiceNode[] = [
     id: "web-dev",
     leftWord: "WEB",
     rightWord: "DEVELOPMENT",
-    xPct: 37.5,
-    yPct: 21.2,
+    xPct: 45.0,
+    yPct: 21.8,
     tilt: 6,
     whatItDoes: "Custom Next.js websites, motion interfaces, and edge-fast responsive web apps.",
     icon: (
-      <svg viewBox="0 0 40 40" className="w-6 h-6 sm:w-9 sm:h-9" fill="none">
+      <svg viewBox="0 0 40 40" className="w-8 h-8 sm:w-11 sm:h-11 md:w-13 md:h-13" fill="none">
         <rect x="3" y="6" width="34" height="28" rx="7" fill="#080a09" stroke="#9dff2f" strokeWidth="2" />
         <line x1="3" y1="14" x2="37" y2="14" stroke="#9dff2f" strokeWidth="1.8" />
         <circle cx="9" cy="10" r="1.4" fill="#9dff2f" />
@@ -74,12 +73,12 @@ const SERVICE_NODES: ServiceNode[] = [
     id: "app-dev",
     leftWord: "APP",
     rightWord: "DEVELOPMENT",
-    xPct: 50.5,
-    yPct: 32.0,
+    xPct: 49.5,
+    yPct: 32.5,
     tilt: -5,
     whatItDoes: "Smooth native-grade iOS and Android apps built with real-time sync and offline care.",
     icon: (
-      <svg viewBox="0 0 40 40" className="w-6 h-6 sm:w-9 sm:h-9" fill="none">
+      <svg viewBox="0 0 40 40" className="w-8 h-8 sm:w-11 sm:h-11 md:w-13 md:h-13" fill="none">
         <rect x="10" y="3" width="20" height="34" rx="5" fill="#080a09" stroke="#9dff2f" strokeWidth="2" />
         <rect x="14" y="8" width="12" height="19" rx="2" fill="#9dff2f" fillOpacity="0.22" stroke="#00e5c9" strokeWidth="1.5" />
         <circle cx="20" cy="31.5" r="1.6" fill="#9dff2f" />
@@ -90,12 +89,12 @@ const SERVICE_NODES: ServiceNode[] = [
     id: "billing",
     leftWord: "BILLING",
     rightWord: "SOFTWARE",
-    xPct: 63.0,
-    yPct: 47.0,
+    xPct: 56.5,
+    yPct: 47.2,
     tilt: 7,
     whatItDoes: "Fast GST invoicing, barcode POS billing, ledger tracking, and stock automation.",
     icon: (
-      <svg viewBox="0 0 40 40" className="w-6 h-6 sm:w-9 sm:h-9" fill="none">
+      <svg viewBox="0 0 40 40" className="w-8 h-8 sm:w-11 sm:h-11 md:w-13 md:h-13" fill="none">
         <path d="M8 5 H32 V35 L27 32 L23 35 L20 32 L17 35 L13 32 L8 35 Z" fill="#080a09" stroke="#9dff2f" strokeWidth="2" strokeLinejoin="round" />
         <line x1="14" y1="13" x2="26" y2="13" stroke="#f0f2ef" strokeWidth="2" strokeLinecap="round" />
         <line x1="14" y1="19" x2="26" y2="19" stroke="#9dff2f" strokeWidth="2" strokeLinecap="round" />
@@ -107,12 +106,12 @@ const SERVICE_NODES: ServiceNode[] = [
     id: "custom-software",
     leftWord: "CUSTOM",
     rightWord: "SOFTWARE",
-    xPct: 39.5,
-    yPct: 56.0,
+    xPct: 44.5,
+    yPct: 57.5,
     tilt: -7,
     whatItDoes: "Tailored internal tools, workflow ERPs, and API integrations engineered to fit your team.",
     icon: (
-      <svg viewBox="0 0 40 40" className="w-6 h-6 sm:w-9 sm:h-9" fill="none">
+      <svg viewBox="0 0 40 40" className="w-8 h-8 sm:w-11 sm:h-11 md:w-13 md:h-13" fill="none">
         <polygon points="20,4 35,12 35,28 20,36 5,28 5,12" fill="#080a09" stroke="#9dff2f" strokeWidth="2" strokeLinejoin="round" />
         <path d="M5 12 L20 20 L35 12 M20 20 V36" stroke="#00e5c9" strokeWidth="1.8" />
         <circle cx="20" cy="20" r="3" fill="#9dff2f" />
@@ -123,12 +122,12 @@ const SERVICE_NODES: ServiceNode[] = [
     id: "saas",
     leftWord: "SAAS",
     rightWord: "PLATFORMS",
-    xPct: 62.0,
+    xPct: 58.0,
     yPct: 68.0,
     tilt: 5,
     whatItDoes: "Multi-tenant cloud software with authentication, role permissions, billing, and analytics.",
     icon: (
-      <svg viewBox="0 0 40 40" className="w-6 h-6 sm:w-9 sm:h-9" fill="none">
+      <svg viewBox="0 0 40 40" className="w-8 h-8 sm:w-11 sm:h-11 md:w-13 md:h-13" fill="none">
         <rect x="3" y="5" width="34" height="30" rx="8" fill="#080a09" stroke="#9dff2f" strokeWidth="2" />
         <path d="M14 25 H27 A4.5 4.5 0 0 0 27 16.5 A6 6 0 0 0 15.5 14.5 A4.5 4.5 0 0 0 14 25 Z" fill="#9dff2f" fillOpacity="0.22" stroke="#f0f2ef" strokeWidth="1.9" />
       </svg>
@@ -138,12 +137,12 @@ const SERVICE_NODES: ServiceNode[] = [
     id: "paas",
     leftWord: "PAAS",
     rightWord: "SOLUTIONS",
-    xPct: 42.5,
-    yPct: 80.5,
+    xPct: 46.5,
+    yPct: 81.8,
     tilt: -6,
     whatItDoes: "Cloud deployment pipelines, managed container hosting, and auto-scaling infrastructure.",
     icon: (
-      <svg viewBox="0 0 40 40" className="w-6 h-6 sm:w-9 sm:h-9" fill="none">
+      <svg viewBox="0 0 40 40" className="w-8 h-8 sm:w-11 sm:h-11 md:w-13 md:h-13" fill="none">
         <rect x="5" y="6" width="30" height="11" rx="4" fill="#080a09" stroke="#9dff2f" strokeWidth="2" />
         <rect x="5" y="23" width="30" height="11" rx="4" fill="#080a09" stroke="#00e5c9" strokeWidth="2" />
         <circle cx="11" cy="11.5" r="2" fill="#9dff2f" />
@@ -158,11 +157,11 @@ const SERVICE_NODES: ServiceNode[] = [
     leftWord: "ALL SOFTWARE",
     rightWord: "SERVICES",
     xPct: 50.0,
-    yPct: 91.0,
+    yPct: 91.5,
     tilt: 6,
     whatItDoes: "Full-cycle software design, engineering, deployment, and long-term maintenance under one roof.",
     icon: (
-      <svg viewBox="0 0 40 40" className="w-6 h-6 sm:w-9 sm:h-9" fill="none">
+      <svg viewBox="0 0 40 40" className="w-8 h-8 sm:w-11 sm:h-11 md:w-13 md:h-13" fill="none">
         <rect x="4" y="4" width="32" height="32" rx="10" fill="#080a09" stroke="#9dff2f" strokeWidth="2" />
         <path d="M20 9 L22.8 17.2 L31 20 L22.8 22.8 L20 31 L17.2 22.8 L9 20 L17.2 17.2 Z" fill="#9dff2f" />
       </svg>
@@ -173,22 +172,23 @@ const SERVICE_NODES: ServiceNode[] = [
 export default function Services() {
   const sectionRef = useRef<HTMLElement>(null);
   const trackWrapRef = useRef<HTMLDivElement>(null);
+  const glowPathRef = useRef<SVGPathElement>(null);
   const activePathRef = useRef<SVGPathElement>(null);
   const orbRef = useRef<HTMLDivElement>(null);
-  const lastScrollIdxRef = useRef<number>(-1);
 
-  const [reachedIdx, setReachedIdx] = useState<number>(-1);
   const [openIdx, setOpenIdx] = useState<number | null>(null);
 
   useGSAP(
     () => {
       const path = activePathRef.current;
+      const glowPath = glowPathRef.current;
       const track = trackWrapRef.current;
       if (!path || !track) return;
 
       const totalLen = path.getTotalLength();
       const mm = gsap.matchMedia();
-      gsap.set(path, { drawSVG: "0% 0%" });
+      const drawTargets = [path, glowPath].filter(Boolean) as SVGPathElement[];
+      gsap.set(drawTargets, { drawSVG: "0% 0%" });
 
       mm.add(
         {
@@ -198,53 +198,71 @@ export default function Services() {
         (ctx) => {
           const { isMobile } = ctx.conditions ?? { isMobile: false };
 
-          gsap.to(path, {
+          // Pure GPU-light line draw + glowing tip tracker (zero React setState on scroll!)
+          gsap.to(drawTargets, {
             drawSVG: "0% 100%",
             ease: "none",
             scrollTrigger: {
               trigger: track,
               start: isMobile ? "top 75%" : "top 68%",
-              end: isMobile ? "bottom 68%" : "bottom 72%",
-              scrub: isMobile ? 0.5 : 0.75,
+              end: isMobile ? "bottom 65%" : "bottom 72%",
+              scrub: isMobile ? 0.35 : 0.65,
               onUpdate: (self) => {
-                const p = self.progress;
-                const pt = path.getPointAtLength(p * totalLen);
-
-                if (orbRef.current) {
-                  orbRef.current.style.left = `${(pt.x / 1000) * 100}%`;
-                  orbRef.current.style.top = `${(pt.y / 2150) * 100}%`;
-                  orbRef.current.style.opacity = p > 0.01 ? "1" : "0.4";
-                }
-
-                const curYPct = (pt.y / 2150) * 100;
-                let reached = -1;
-                for (let i = 0; i < SERVICE_NODES.length; i++) {
-                  if (curYPct >= SERVICE_NODES[i].yPct - 3.5) {
-                    reached = i;
-                  }
-                }
-                if (reached !== lastScrollIdxRef.current) {
-                  lastScrollIdxRef.current = reached;
-                  setReachedIdx(reached);
-                }
+                if (!orbRef.current) return;
+                const pt = path.getPointAtLength(self.progress * totalLen);
+                orbRef.current.style.left = `${(pt.x / 1000) * 100}%`;
+                orbRef.current.style.top = `${(pt.y / 2400) * 100}%`;
+                orbRef.current.style.opacity = self.progress > 0.01 ? "1" : "0.4";
               },
             },
           });
 
+          // Sequential one-by-one elastic pop-in for every service milestone as it scrolls into view
           const nodes = gsap.utils.toArray<HTMLElement>(".curve-service-node");
           nodes.forEach((node) => {
-            gsap.from(node, {
-              scale: isMobile ? 0.85 : 0.78,
-              opacity: 0,
-              y: isMobile ? 14 : 22,
-              duration: isMobile ? 0.48 : 0.6,
-              ease: "back.out(1.35)",
+            const iconBox = node.querySelector<HTMLElement>(".curve-node-icon");
+            const leftW = node.querySelector<HTMLElement>(".curve-word-left");
+            const rightW = node.querySelector<HTMLElement>(".curve-word-right");
+
+            const tl = gsap.timeline({
               scrollTrigger: {
                 trigger: node,
-                start: "top 92%",
+                start: isMobile ? "top 86%" : "top 82%",
                 once: true,
               },
             });
+
+            tl.from(
+              node,
+              {
+                scale: 0.45,
+                opacity: 0,
+                y: isMobile ? 22 : 34,
+                duration: isMobile ? 0.5 : 0.62,
+                ease: "back.out(1.65)",
+              },
+              0
+            );
+
+            if (iconBox) {
+              tl.from(
+                iconBox,
+                {
+                  scale: 0.3,
+                  rotation: "+=28",
+                  duration: isMobile ? 0.48 : 0.58,
+                  ease: "back.out(1.9)",
+                },
+                0.04
+              );
+            }
+
+            if (leftW) {
+              tl.from(leftW, { x: isMobile ? -12 : -22, opacity: 0, duration: 0.42, ease: "power3.out" }, 0.06);
+            }
+            if (rightW) {
+              tl.from(rightW, { x: isMobile ? 12 : 22, opacity: 0, duration: 0.42, ease: "power3.out" }, 0.06);
+            }
           });
         }
       );
@@ -259,11 +277,11 @@ export default function Services() {
       ref={sectionRef}
       id="services"
       className="section-container bg-[var(--dark)] py-20 sm:py-32 px-3 sm:px-6 overflow-hidden relative"
-      aria-label="What we do — Services"
+      aria-label="What we build — Services"
     >
       <div className="max-w-5xl mx-auto">
-        {/* Clean Section Header */}
-        <div className="text-center mb-10 sm:mb-16">
+        {/* Section Header */}
+        <div className="text-center mb-12 sm:mb-16">
           <SectionDivider variant="neon" showTagline={false} />
           <p className="font-mono text-[var(--gsap-green)] text-xs tracking-[0.3em] uppercase mb-3 font-bold">
             {"// What we build"}
@@ -271,7 +289,7 @@ export default function Services() {
           <h2
             className="font-sans font-black text-[var(--light)] uppercase"
             style={{
-              fontSize: "clamp(2.35rem, 6vw, 4.5rem)",
+              fontSize: "clamp(2.6rem, 6.5vw, 4.8rem)",
               letterSpacing: "-0.04em",
               lineHeight: 1.0,
             }}
@@ -280,67 +298,73 @@ export default function Services() {
           </h2>
         </div>
 
-        {/* Undistorted Sweeping Winding Path (maintains 1:1 curve aspect ratio on desktop & mobile) */}
+        {/* Undistorted Sweeping Curve (large readable typography + icons on both mobile & desktop) */}
         <div
           ref={trackWrapRef}
-          className="relative w-full mx-auto aspect-[1000/2150]"
+          className="relative w-full mx-auto aspect-[1000/2400]"
           style={{ maxWidth: "960px" }}
           onClick={(e) => {
             if (e.target === e.currentTarget) setOpenIdx(null);
           }}
         >
           <svg
-            viewBox="0 0 1000 2150"
+            viewBox="0 0 1000 2400"
             preserveAspectRatio="xMidYMid meet"
             className="absolute inset-0 w-full h-full overflow-visible pointer-events-none"
             fill="none"
             xmlns="http://www.w3.org/2000/svg"
             aria-hidden="true"
           >
-            {/* Faded base curve */}
+            {/* Faded base guide curve */}
             <path
               d={WINDING_PATH}
-              stroke="rgba(157, 255, 47, 0.2)"
-              strokeWidth="7.5"
+              stroke="rgba(157, 255, 47, 0.16)"
+              strokeWidth="8"
               strokeLinecap="round"
               strokeLinejoin="round"
             />
-            {/* Scroll-drawn Electric Lime curve */}
+            {/* Fast vector halo stroke (replaces expensive per-frame SVG filter drop-shadow on mobile) */}
+            <path
+              ref={glowPathRef}
+              d={WINDING_PATH}
+              stroke="rgba(157, 255, 47, 0.22)"
+              strokeWidth="18"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+            {/* Sharp active scroll-drawn Electric Lime curve */}
             <path
               ref={activePathRef}
               d={WINDING_PATH}
               stroke="var(--gsap-green)"
-              strokeWidth="7.5"
+              strokeWidth="8"
               strokeLinecap="round"
               strokeLinejoin="round"
-              style={{ filter: "drop-shadow(0 0 10px rgba(157, 255, 47, 0.5))" }}
             />
-            {/* Top-right start anchor dot */}
-            <circle cx="960" cy="55" r="13" fill="var(--gsap-green)" stroke="#080a09" strokeWidth="4" />
-            {/* Bottom-left end anchor dot */}
-            <circle cx="45" cy="2085" r="13" fill="var(--gsap-green)" stroke="#080a09" strokeWidth="4" />
+            {/* Top-right start & bottom-left end anchor dots */}
+            <circle cx="960" cy="55" r="14" fill="var(--gsap-green)" stroke="#080a09" strokeWidth="4" />
+            <circle cx="45" cy="2330" r="14" fill="var(--gsap-green)" stroke="#080a09" strokeWidth="4" />
           </svg>
 
-          {/* Subtle glowing orb tracing the active curve tip */}
+          {/* Glowing orb tracking curve tip */}
           <div
             ref={orbRef}
-            className="absolute -translate-x-1/2 -translate-y-1/2 pointer-events-none z-20 transition-opacity duration-200"
-            style={{ left: "96%", top: "2.56%", opacity: 0.4 }}
+            className="absolute -translate-x-1/2 -translate-y-1/2 pointer-events-none z-20 will-change-transform"
+            style={{ left: "96%", top: "2.29%", opacity: 0.4 }}
             aria-hidden="true"
           >
-            <div className="w-4 h-4 sm:w-5 sm:h-5 rounded-full bg-[var(--gsap-green)] shadow-[0_0_20px_5px_rgba(157,255,47,0.75)]" />
+            <div className="w-4 h-4 sm:w-5 sm:h-5 rounded-full bg-[var(--gsap-green)] shadow-[0_0_18px_4px_rgba(157,255,47,0.75)]" />
           </div>
 
-          {/* Interactive Service Nodes centered cleanly by their icon on the curve */}
+          {/* Large Responsive Service Nodes popping one by one */}
           {SERVICE_NODES.map((node, i) => {
             const isOpen = openIdx === i;
-            const isLit = i <= reachedIdx || isOpen;
 
             return (
               <div
                 key={node.id}
                 id={node.id}
-                className="curve-service-node absolute -translate-x-1/2 -translate-y-1/2"
+                className="curve-service-node absolute -translate-x-1/2 -translate-y-1/2 will-change-transform"
                 style={{
                   left: `${node.xPct}%`,
                   top: `${node.yPct}%`,
@@ -360,15 +384,13 @@ export default function Services() {
                     }
                   }}
                   aria-expanded={isOpen}
-                  className="group grid grid-cols-[1fr_auto_1fr] items-center gap-1.5 sm:gap-3 whitespace-nowrap cursor-pointer focus:outline-none transition-transform duration-300 hover:scale-105 active:scale-95"
+                  className="group inline-flex items-center gap-2 sm:gap-3.5 whitespace-nowrap cursor-pointer focus:outline-none transition-transform duration-300 hover:scale-105 active:scale-95"
                 >
                   <span
-                    className={`justify-self-end text-right font-sans font-black uppercase transition-colors duration-300 drop-shadow-[0_2px_10px_rgba(8,10,9,0.95)] ${
-                      isLit ? "text-[var(--gsap-green)]" : "text-[var(--gsap-green)]/85"
-                    }`}
+                    className="curve-word-left font-sans font-black uppercase text-[var(--gsap-green)] drop-shadow-[0_2px_10px_rgba(8,10,9,0.95)]"
                     style={{
-                      fontSize: "clamp(0.82rem, 2.75vw, 2.05rem)",
-                      letterSpacing: "-0.03em",
+                      fontSize: "clamp(1.18rem, 4.3vw, 2.95rem)",
+                      letterSpacing: "-0.035em",
                       lineHeight: 1,
                     }}
                   >
@@ -376,10 +398,10 @@ export default function Services() {
                   </span>
 
                   <div
-                    className={`inline-flex items-center justify-center p-1 sm:p-1.5 rounded-xl bg-[var(--dark)]/95 border transition-all duration-300 shadow-[0_6px_20px_rgba(0,0,0,0.65)] ${
-                      isOpen || reachedIdx === i
-                        ? "border-[var(--gsap-green)] scale-110 shadow-[0_0_20px_rgba(157,255,47,0.4)]"
-                        : "border-[var(--gsap-green)]/45 group-hover:border-[var(--gsap-green)] group-hover:scale-110"
+                    className={`curve-node-icon inline-flex items-center justify-center p-1.5 sm:p-2 rounded-xl sm:rounded-2xl bg-[var(--dark)]/95 border transition-all duration-300 shadow-[0_8px_22px_rgba(0,0,0,0.68)] ${
+                      isOpen
+                        ? "border-[var(--gsap-green)] scale-110 shadow-[0_0_24px_rgba(157,255,47,0.45)]"
+                        : "border-[var(--gsap-green)]/55 group-hover:border-[var(--gsap-green)] group-hover:scale-110"
                     }`}
                     style={{ transform: `rotate(${isOpen ? 0 : node.tilt}deg)` }}
                   >
@@ -387,10 +409,10 @@ export default function Services() {
                   </div>
 
                   <span
-                    className="justify-self-start text-left font-sans font-black uppercase text-[var(--light)] drop-shadow-[0_2px_10px_rgba(8,10,9,0.95)]"
+                    className="curve-word-right font-sans font-black uppercase text-[var(--light)] drop-shadow-[0_2px_10px_rgba(8,10,9,0.95)]"
                     style={{
-                      fontSize: "clamp(0.82rem, 2.75vw, 2.05rem)",
-                      letterSpacing: "-0.03em",
+                      fontSize: "clamp(1.18rem, 4.3vw, 2.95rem)",
+                      letterSpacing: "-0.035em",
                       lineHeight: 1,
                     }}
                   >
@@ -398,14 +420,13 @@ export default function Services() {
                   </span>
                 </button>
 
-                {/* Minimal inline tooltip on tap/click */}
                 {isOpen && (
                   <div
                     className={`absolute left-1/2 -translate-x-1/2 ${
-                      i >= SERVICE_NODES.length - 1 ? "bottom-full mb-2.5" : "top-full mt-2.5"
-                    } w-[min(270px,78vw)] rounded-xl px-3.5 py-2.5 bg-[#0e120d]/95 backdrop-blur-lg border border-[var(--gsap-green)]/50 shadow-[0_14px_32px_rgba(0,0,0,0.8)] text-center z-50`}
+                      i >= SERVICE_NODES.length - 1 ? "bottom-full mb-3" : "top-full mt-3"
+                    } w-[min(290px,80vw)] rounded-xl px-4 py-3 bg-[#0e120d]/95 backdrop-blur-lg border border-[var(--gsap-green)]/55 shadow-[0_14px_32px_rgba(0,0,0,0.85)] text-center z-50`}
                   >
-                    <p className="font-sans text-xs text-[var(--light)]/90 leading-relaxed">
+                    <p className="font-sans text-xs sm:text-sm text-[var(--light)]/90 leading-relaxed">
                       {node.whatItDoes}
                     </p>
                   </div>

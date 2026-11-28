@@ -13,6 +13,7 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { SplitText } from "gsap/SplitText";
 import SectionDivider from "@/components/ui/SectionDivider";
+import Link from "next/link";
 import { createLineReveal } from "@/lib/animations/textReveal";
 import { trackMetaEvent } from "@/components/MetaPixel";
 
@@ -108,19 +109,27 @@ export default function Contact() {
           willChange: "transform",
         });
 
-        let lastBounceAt = 0;
-        const triggerElasticUpwardBounce = (power = 1) => {
+        let isAnimating = false;
+        let cooldownUntil = 0;
+
+        const triggerElasticUpwardBounce = (power = 1, forceTap = false) => {
           const now = Date.now();
-          if (now - lastBounceAt < 280) return;
-          lastBounceAt = now;
+          if (isAnimating) return;
+          if (!forceTap && now < cooldownUntil) return;
 
+          isAnimating = true;
           const isMobile = window.innerWidth < 768;
-          const upLift = (isMobile ? -26 : -36) * Math.min(1.2, power);
-          const stretchY = 1 + (isMobile ? 0.18 : 0.2) * Math.min(1.2, power);
+          const upLift = (isMobile ? -26 : -36) * Math.min(1.15, power);
+          const stretchY = 1 + (isMobile ? 0.16 : 0.18) * Math.min(1.15, power);
 
-          const tl = gsap.timeline();
+          const tl = gsap.timeline({
+            onComplete: () => {
+              isAnimating = false;
+              cooldownUntil = Date.now() + 650;
+            },
+          });
 
-          // 1. Silky upward rubber launch (all letters move upward in unison)
+          // 1. Silky upward rubber launch (all letters move upward together)
           tl.to(chars, {
             scaleY: stretchY,
             scaleX: 0.96,
@@ -130,14 +139,14 @@ export default function Contact() {
             ease: "sine.out",
             overwrite: "auto",
           })
-            // 2. Smooth harmonic elastic rebound settling cleanly back in place
+            // 2. Smooth elastic settle back into place
             .to(chars, {
               scaleY: 1,
               scaleX: 1,
               y: 0,
               rotation: 0,
-              duration: 1.25,
-              ease: "elastic.out(1.0, 0.38)",
+              duration: 1.15,
+              ease: "elastic.out(1.0, 0.42)",
             });
         };
 
@@ -145,15 +154,14 @@ export default function Contact() {
           trigger: giantBrandRef.current,
           start: "top 95%",
           onEnter: () => triggerElasticUpwardBounce(1),
-          onEnterBack: () => triggerElasticUpwardBounce(0.9),
         });
 
         const onDeepWheel = (e: WheelEvent) => {
-          if (e.deltaY <= 0) return;
+          if (e.deltaY <= 18) return;
           const atBottom =
-            window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 40;
+            window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 4;
           if (atBottom) {
-            triggerElasticUpwardBounce(Math.min(1.25, 0.9 + Math.abs(e.deltaY) / 260));
+            triggerElasticUpwardBounce(Math.min(1.15, 0.9 + Math.abs(e.deltaY) / 300));
           }
         };
 
@@ -165,9 +173,9 @@ export default function Contact() {
           const endY = e.changedTouches[0]?.clientY ?? touchStartY;
           const pullDelta = touchStartY - endY;
           const atBottom =
-            window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 40;
-          if (pullDelta > 20 && atBottom) {
-            triggerElasticUpwardBounce(1.12);
+            window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 4;
+          if (pullDelta > 28 && atBottom) {
+            triggerElasticUpwardBounce(1.08);
           }
         };
 
@@ -176,7 +184,7 @@ export default function Contact() {
         window.addEventListener("touchend", onTouchEnd, { passive: true });
 
         const el = giantBrandRef.current;
-        const onTapBounce = () => triggerElasticUpwardBounce(1.15);
+        const onTapBounce = () => triggerElasticUpwardBounce(1.1, true);
         el.addEventListener("click", onTapBounce);
 
         return () => {
@@ -225,7 +233,7 @@ export default function Contact() {
     <section
       ref={sectionRef}
       id="contact"
-      className="section-container min-h-screen flex flex-col items-center justify-between pt-24 pb-4 px-4 sm:px-6 relative overflow-x-clip bg-[var(--dark)]"
+      className="section-container min-h-screen flex flex-col items-center justify-between pt-24 pb-0 px-4 sm:px-6 relative overflow-x-clip overflow-y-hidden bg-[var(--dark)]"
       aria-label="Contact Inan Labs"
     >
       {/* Premium ambient glows */}
@@ -444,13 +452,23 @@ export default function Contact() {
         </div>
       </div>
 
-      {/* ── Edge-to-Edge Full-Width Smooth Upward Elastic Bouncing "INAN LABS" ── */}
+      {/* ── Subtle Leadership / Founder Internal Link for Crawl Discovery ── */}
+      <div className="mt-14 sm:mt-20 relative z-10 text-center">
+        <Link
+          href="/founder/muhilan-raj"
+          className="font-mono text-xs uppercase tracking-[0.22em] text-[var(--light)]/45 hover:text-[var(--gsap-green)] transition-colors"
+        >
+          Founder — Muhilan Raj →
+        </Link>
+      </div>
+
+      {/* ── Edge-to-Edge Full-Width Smooth Upward Elastic Bouncing "INAN LABS" (tucked below floor) ── */}
       <div
         ref={brandWrapRef}
-        className="w-screen -mx-4 sm:-mx-6 mt-16 sm:mt-24 pt-12 sm:pt-16 pb-2 text-center overflow-visible relative z-10 select-none flex justify-center items-end"
+        className="w-screen -mx-4 sm:-mx-6 mt-4 sm:mt-6 pt-14 sm:pt-20 pb-0 text-center overflow-hidden relative z-10 select-none flex justify-center items-end"
       >
         <div
-          className="w-full flex justify-center origin-bottom scale-y-[1.28] sm:scale-y-[1.18] md:scale-y-[1.1]"
+          className="w-full flex justify-center origin-bottom translate-y-[18%] sm:translate-y-[20%] scale-y-[1.28] sm:scale-y-[1.18] md:scale-y-[1.1]"
         >
           <div
             ref={giantBrandRef}

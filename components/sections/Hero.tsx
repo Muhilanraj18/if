@@ -282,6 +282,9 @@ export default function Hero({ preloaderDone = true }: { preloaderDone?: boolean
       />
 
       {/* ── Main interactive rows (bold skeleton outline -> solid palette on hover) ── */}
+      <h1 className="sr-only">
+        INAN LABS — AI, Software &amp; Product Innovation
+      </h1>
       <div
         className="relative flex flex-col items-center justify-center w-full min-h-screen px-4 sm:px-6"
         style={{ zIndex: 10 }}

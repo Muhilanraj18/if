@@ -16,10 +16,10 @@ import { createLineReveal } from "@/lib/animations/textReveal";
 gsap.registerPlugin(ScrollTrigger);
 
 const STATS = [
-  { id: "stat-1", value: 10, suffix: "x", label: "Developer Velocity", color: "var(--gsap-green)" },
-  { id: "stat-2", value: 99.9, suffix: "%", label: "Uptime SLA", color: "var(--gsap-purple)" },
-  { id: "stat-3", value: 50, suffix: "+", label: "Enterprise Deploys", color: "var(--gsap-blue)" },
-  { id: "stat-4", value: 0, suffix: "", label: "Legacy Code Remaining", color: "var(--light)" },
+  { id: "stat-1", value: 1, suffix: "", label: "Partner Client", color: "var(--gsap-green)" },
+  { id: "stat-2", value: 2, suffix: "", label: "Projects Delivered", color: "var(--gsap-purple)" },
+  { id: "stat-3", value: 99.9, suffix: "%", label: "Uptime SLA", color: "var(--gsap-blue)" },
+  { id: "stat-4", value: 0, suffix: "", label: "Legacy Shortcuts", color: "var(--light)" },
 ];
 
 export default function Impact() {
@@ -30,51 +30,61 @@ export default function Impact() {
     () => {
       if (!headingRef.current) return;
 
-      createLineReveal(headingRef.current, { start: "top 80%" });
+      const mm = gsap.matchMedia();
 
-      // Animate numbers counting up
-      const statElements = gsap.utils.toArray(".gsap-stat-number") as HTMLElement[];
-      
-      statElements.forEach((stat) => {
-        const targetValue = parseFloat(stat.dataset.value || "0");
-        const isFloat = targetValue % 1 !== 0;
+      createLineReveal(headingRef.current, { start: "top 90%" });
 
-        gsap.fromTo(stat, 
-          { textContent: 0 },
-          {
-            textContent: targetValue,
-            duration: 2,
-            ease: "power2.out",
-            snap: { textContent: isFloat ? 0.1 : 1 },
+      mm.add(
+        {
+          isMobile: "(max-width: 767px)",
+          isDesktop: "(min-width: 768px)",
+        },
+        (ctx) => {
+          const { isMobile } = ctx.conditions ?? { isMobile: false };
+
+          const statElements = gsap.utils.toArray(".gsap-stat-number") as HTMLElement[];
+          statElements.forEach((stat) => {
+            const targetValue = parseFloat(stat.dataset.value || "0");
+            const isFloat = targetValue % 1 !== 0;
+
+            gsap.fromTo(
+              stat,
+              { textContent: 0 },
+              {
+                textContent: targetValue,
+                duration: isMobile ? 1.25 : 2,
+                ease: "power2.out",
+                snap: { textContent: isFloat ? 0.1 : 1 },
+                scrollTrigger: {
+                  trigger: stat,
+                  start: "top 92%",
+                  once: true,
+                },
+                onUpdate: function () {
+                  if (isFloat) {
+                    stat.innerHTML = Number(this.targets()[0].textContent).toFixed(1);
+                  }
+                },
+              }
+            );
+          });
+
+          gsap.from(".gsap-stat-block", {
+            y: isMobile ? 28 : 40,
+            opacity: 0,
+            duration: isMobile ? 0.55 : 0.75,
+            stagger: isMobile ? 0.06 : 0.1,
+            ease: "back.out(1.5)",
             scrollTrigger: {
-              trigger: stat,
-              start: "top 85%",
+              trigger: ".gsap-stats-grid",
+              start: "top 92%",
               once: true,
             },
-            onUpdate: function() {
-              // Ensure one decimal place for floats like 99.9
-              if (isFloat) {
-                 stat.innerHTML = Number(this.targets()[0].textContent).toFixed(1);
-              }
-            }
-          }
-        );
-      });
-
-      // Staggered reveal for stat blocks
-      gsap.set(".gsap-stat-block", { y: 50, opacity: 0 });
-      gsap.to(".gsap-stat-block", {
-        y: 0,
-        opacity: 1,
-        duration: 0.8,
-        stagger: 0.1,
-        ease: "back.out(1.5)",
-        scrollTrigger: {
-          trigger: ".gsap-stats-grid",
-          start: "top 85%",
-          once: true,
+          });
         }
-      });
+      );
+
+      return () => mm.revert();
     },
     { scope: sectionRef }
   );
@@ -94,7 +104,7 @@ export default function Impact() {
         <div className="text-center mb-20">
           <SectionDivider variant="cream" showTagline={false} />
           <p className="font-mono text-[var(--gsap-green)] text-xs tracking-[0.3em] uppercase mb-4 font-bold">
-            // The Impact
+            {"// The Impact"}
           </p>
           <h2
             ref={headingRef}
@@ -110,12 +120,12 @@ export default function Impact() {
           </h2>
         </div>
 
-        {/* Stats Grid */}
-        <div className="gsap-stats-grid grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+        {/* Stats Grid — clean readable typography on mobile and desktop */}
+        <div className="gsap-stats-grid grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 sm:gap-6">
           {STATS.map((stat) => (
             <div
               key={stat.id}
-              className="gsap-stat-block clay-card group flex flex-col w-full max-w-sm mx-auto sm:max-w-none"
+              className="gsap-stat-block clay-card group flex flex-col w-full"
               style={{ borderRadius: 24 }}
             >
               {/* Per-stat colored top specular */}
@@ -137,14 +147,14 @@ export default function Impact() {
 
               {/* Top section — icon + label */}
               <div
-                className="px-6 pt-6 pb-4 flex items-center justify-between relative z-10"
+                className="px-6 pt-6 pb-4 flex items-center justify-between gap-2 relative z-10"
                 style={{ borderBottom: "1px solid rgba(255,255,255,0.06)" }}
               >
-                <p className="font-mono text-[10px] font-black uppercase tracking-[0.26em]" style={{ color: stat.color, opacity: 0.7 }}>
+                <p className="font-mono text-xs font-black uppercase tracking-[0.2em]" style={{ color: stat.color, opacity: 0.8 }}>
                   {stat.label}
                 </p>
                 <div
-                  className="w-2 h-2 rounded-full flex-shrink-0"
+                  className="w-2.5 h-2.5 rounded-full flex-shrink-0"
                   style={{ background: stat.color, boxShadow: `0 0 8px ${stat.color}` }}
                 />
               </div>
@@ -152,15 +162,15 @@ export default function Impact() {
               {/* Number display */}
               <div className="px-6 pt-6 pb-6 flex-grow flex flex-col justify-end relative z-10">
                 <div
-                  className="font-sans font-black leading-none flex items-baseline gap-1 mb-1"
+                  className="font-sans font-black leading-none flex items-baseline gap-1 mb-1.5"
                   style={{ color: stat.color }}
                 >
-                  <span className="gsap-stat-number" data-value={stat.value} style={{ fontSize: "clamp(2.5rem, 8vw, 4.5rem)" }}>
+                  <span className="gsap-stat-number" data-value={stat.value} style={{ fontSize: "clamp(3rem, 8vw, 4.5rem)" }}>
                     0
                   </span>
-                  <span style={{ fontSize: "clamp(1.5rem, 5vw, 2.8rem)" }}>{stat.suffix}</span>
+                  <span style={{ fontSize: "clamp(1.75rem, 4.5vw, 2.8rem)" }}>{stat.suffix}</span>
                 </div>
-                <p className="font-mono text-[11px] text-[var(--light)] opacity-35 uppercase tracking-widest font-bold">
+                <p className="font-mono text-xs text-[var(--light)] opacity-45 uppercase tracking-widest font-bold">
                   measured
                 </p>
               </div>

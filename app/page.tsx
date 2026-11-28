@@ -1,37 +1,26 @@
 /**
- * Home Page — Inan Infinites
- * 
- * Single-page scroll journey assembling all 8 chapters.
- * Preloader shows on first visit, then reveals the full page.
- * Navbar becomes visible after preloader completes.
- * 
- * Chapter order:
- *   1. Hero        — Liquid Glass / Spatial UI
- *   2. Manifesto   — Minimalism
- *   3. Services    — Claymorphism
- *   4. Showcase    — Glassmorphism + Parallax
- *   5. HowWeBuild  — Skeuomorphism / HUD
- *   6. Impact      — Maximalism + Pentagrid
- *   7. About       — Neumorphism
- *   8. Contact     — Liquid Glass (bookend)
+ * Home Page — Inan Labs
+ *
+ * Refreshes GSAP ScrollTrigger after KineticLoader finishes and fonts settle
+ * so every pinned and scroll-triggered section below calculates exact positions.
  */
 
 "use client";
 
-import React, { useState, useCallback } from "react";
+import React, { useState, useCallback, useEffect } from "react";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Preloader from "@/components/Preloader";
 import KineticLoader from "@/components/KineticLoader";
 import Navbar from "@/components/Navbar";
 import Hero from "@/components/sections/Hero";
-import Manifesto from "@/components/sections/Manifesto";
-import Services from "@/components/sections/Services";
-import Showcase from "@/components/sections/Showcase";
-import HowWeBuild from "@/components/sections/HowWeBuild";
-import Impact from "@/components/sections/Impact";
-import About from "@/components/sections/About";
-import GSAPPlayground from "@/components/sections/GSAPPlayground";
 import TextMarquee from "@/components/sections/TextMarquee";
 import HorizontalScrollJourney from "@/components/sections/HorizontalScrollJourney";
+import Manifesto from "@/components/sections/Manifesto";
+import Services from "@/components/sections/Services";
+import PopStatement from "@/components/sections/PopStatement";
+import HowWeBuild from "@/components/sections/HowWeBuild";
+import Impact from "@/components/sections/Impact";
+import GSAPPlayground from "@/components/sections/GSAPPlayground";
 import Contact from "@/components/sections/Contact";
 
 export default function HomePage() {
@@ -46,50 +35,37 @@ export default function HomePage() {
     setKineticDone(true);
   }, []);
 
+  useEffect(() => {
+    if (!kineticDone) return;
+    const refresh = () => ScrollTrigger.refresh();
+    const t1 = setTimeout(refresh, 120);
+    const t2 = setTimeout(refresh, 550);
+    document.fonts?.ready?.then(refresh);
+    return () => {
+      clearTimeout(t1);
+      clearTimeout(t2);
+    };
+  }, [kineticDone]);
+
   return (
     <>
-      {/* Preloader — unmounts self after animation via onComplete */}
-      {!preloaderDone && (
-        <Preloader onComplete={handlePreloaderComplete} />
-      )}
+      {!preloaderDone && <Preloader onComplete={handlePreloaderComplete} />}
 
-      {/* KineticLoader — underneath Preloader, waits for preloaderDone */}
       {!kineticDone && (
         <KineticLoader preloaderDone={preloaderDone} onComplete={handleKineticComplete} />
       )}
 
-      {/* Fixed navigation */}
       <Navbar visible={kineticDone} />
 
-      {/* ── Chapter 1: Liquid Glass / Spatial UI ───────────────────── */}
       <Hero preloaderDone={kineticDone} />
       <TextMarquee />
-
-      {/* ── Combined horizontal scroll journey (chars + horizontal scroll) ── */}
       <HorizontalScrollJourney />
-
-      {/* ── Chapter 2: Minimalism ───────────────────────────────────── */}
       <Manifesto />
-
-      {/* ── Chapter 3: Claymorphism ─────────────────────────────────── */}
       <Services />
-
-      {/* ── Chapter 4: Glassmorphism + Parallax ────────────────────── */}
-      <Showcase />
-
-      {/* ── Chapter 5: Skeuomorphism / HUD ─────────────────────────────────── */}
+      <PopStatement />
       <HowWeBuild />
-
-      {/* ── Chapter 6: Maximalism + Pentagrid ──────────────────────────────────── */}
       <Impact />
-
-      {/* ── Chapter 7: Neumorphism ──────────────────────────────────── */}
-      <About />
-
-      {/* ── Infinite Possibilities / GSAP Playground ─────────────────── */}
       <GSAPPlayground />
-
-      {/* ── Chapter 8: Liquid Glass (bookend) ──────────────────────── */}
       <Contact />
     </>
   );

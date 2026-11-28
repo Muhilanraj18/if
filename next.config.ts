@@ -1,15 +1,16 @@
 import type { NextConfig } from "next";
 
-const isProd = process.env.NODE_ENV === 'production';
+const isGitHubPages = process.env.GITHUB_PAGES === "true";
 
 const nextConfig: NextConfig = {
-  output: "export", // Enables static export for GitHub Pages
+  // Static export only when targeting GitHub Pages; use standard native Next.js output on Vercel
+  ...(isGitHubPages ? { output: "export" as const } : {}),
   images: {
-    unoptimized: true, // Required for static export
+    unoptimized: true,
   },
-  // Apply basePath only in production (GitHub Pages), keep root '/' for local dev
-  basePath: isProd ? '/if' : '',
-  assetPrefix: isProd ? '/if/' : '',
+  // Subpath '/if' applies only to GitHub Pages; Vercel and local dev serve from root '/'
+  basePath: isGitHubPages ? "/if" : "",
+  assetPrefix: isGitHubPages ? "/if/" : "",
 };
 
 export default nextConfig;

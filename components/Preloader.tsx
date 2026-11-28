@@ -1,11 +1,10 @@
 /**
- * Preloader — Inan Infinites
- * 
- * SVG stroke draw animation of the "ih" monogram and flame tick,
- * followed by a full-page mask-open wipe to reveal the hero.
- * 
- * Uses DrawSVGPlugin (gsap-plugins skill) + gsap.timeline (gsap-timeline skill).
- * Respects prefers-reduced-motion: calls onComplete immediately if true.
+ * Preloader (Starting Loader) — Inan Labs
+ *
+ * Blank Electric Lime (#9dff2f) viewport composed of 7 seamless vertical slides.
+ * Starts completely invisible (no SSR flash/glitch), initializes DrawSVG to 0%,
+ * cleanly hand-writes "Inan Labs" in non-overlapping calligraphic cursive strokes,
+ * waits 1 second, then peels all 7 Electric Lime panels upward one by one.
  */
 
 "use client";
@@ -21,184 +20,167 @@ interface PreloaderProps {
   onComplete: () => void;
 }
 
-export default function Preloader({ onComplete }: PreloaderProps) {
-  const containerRef = useRef<HTMLDivElement>(null);
-  const maskRef = useRef<HTMLDivElement>(null);
-  const flameRef = useRef<SVGPathElement>(null);
-  const stemIRef = useRef<SVGRectElement>(null);
-  const stemHRef = useRef<SVGRectElement>(null);
-  const archRef = useRef<SVGPathElement>(null);
-  const wordmarkRef = useRef<SVGTextElement>(null);
-  const taglineRef = useRef<SVGTextElement>(null);
+const SLIDE_COUNT = 7;
 
-  // gsap-react skill: useGSAP ensures cleanup on unmount
+// Visually verified non-overlapping calligraphic cursive stroke paths for "Inan Labs"
+const INAN_PATH =
+  "M 34 40 C 52 24, 96 22, 102 32 C 102 38, 86 38, 76 34 C 66 56, 56 88, 48 110 C 44 122, 26 120, 32 108 C 38 98, 56 106, 74 108 C 82 96, 88 68, 100 68 C 110 68, 106 100, 108 108 C 116 86, 126 68, 136 68 C 146 68, 140 100, 146 108 C 152 112, 166 96, 178 74 C 166 64, 150 76, 150 94 C 150 112, 172 114, 182 94 C 185 84, 185 70, 185 70 C 184 92, 184 108, 192 108 C 200 92, 206 68, 218 68 C 228 68, 224 100, 226 108 C 234 86, 244 68, 254 68 C 264 68, 258 100, 264 108 C 270 112, 282 104, 290 96";
+
+const LABS_PATH =
+  "M 326 42 C 344 24, 370 20, 360 30 C 348 44, 336 78, 328 108 C 322 122, 304 116, 310 104 C 316 96, 332 110, 350 108 C 362 106, 372 96, 386 74 C 374 64, 356 76, 356 94 C 356 112, 378 114, 388 94 C 392 84, 392 70, 392 70 C 390 92, 390 108, 398 108 C 410 108, 430 68, 440 36 C 444 22, 432 20, 428 36 C 422 64, 418 92, 422 108 C 426 116, 452 112, 460 90 C 464 74, 446 68, 436 76 C 428 82, 436 96, 454 92 C 468 90, 478 80, 488 68 C 498 66, 514 82, 512 98 C 510 112, 490 114, 482 106 C 478 100, 496 98, 514 108 C 522 112, 534 104, 544 94";
+
+export default function Preloader({ onComplete }: PreloaderProps) {
+  const rootRef = useRef<HTMLDivElement>(null);
+  const svgWrapRef = useRef<HTMLDivElement>(null);
+  const inanPathRef = useRef<SVGPathElement>(null);
+  const labsPathRef = useRef<SVGPathElement>(null);
+  const swashPathRef = useRef<SVGPathElement>(null);
+  const slidesRef = useRef<HTMLDivElement[]>([]);
+
   useGSAP(
     () => {
       const mm = gsap.matchMedia();
 
       mm.add("(prefers-reduced-motion: reduce)", () => {
-        // Reduced-motion: skip animation entirely
         onComplete();
       });
 
       mm.add("(prefers-reduced-motion: no-preference)", () => {
-        if (!flameRef.current || !stemIRef.current) return;
+        if (!rootRef.current || !inanPathRef.current || !labsPathRef.current || !svgWrapRef.current) return;
 
-        // Start all paths at drawSVG 0 (nothing drawn)
-      // gsap-plugins skill: DrawSVGPlugin pattern — from 0% to full stroke
-      const paths = [
-        flameRef.current,
-        archRef.current,
-      ].filter(Boolean);
+        const slides = slidesRef.current.filter(Boolean);
+        const paths = [inanPathRef.current, labsPathRef.current, swashPathRef.current].filter(
+          Boolean
+        );
+        const isMobile = window.innerWidth < 768;
 
-      if (!paths.length) return;
+        gsap.set(slides, { yPercent: 0 });
+        // Hide draw progress first WHILE svgWrapRef is still hidden -> zero flash glitch on load
+        gsap.set(paths, { drawSVG: "0% 0%" });
+        gsap.set(svgWrapRef.current, { autoAlpha: 1, y: 0 });
 
-      gsap.set(paths, { drawSVG: "0% 0%", autoAlpha: 1 });
-      gsap.set([wordmarkRef.current, taglineRef.current].filter(Boolean), { autoAlpha: 0 });
+        const tl = gsap.timeline({ onComplete });
 
-        // gsap-timeline skill: sequence with position parameter
-        const tl = gsap.timeline({
-          defaults: { ease: "power3.inOut" },
-          onComplete() {
-            // Mask wipe: slide the preloader up off screen
-            gsap.to(maskRef.current, {
-              yPercent: -100,
-              duration: 0.9,
-              ease: "power4.inOut",
-              onComplete,
-            });
+        tl.to(
+          inanPathRef.current,
+          {
+            drawSVG: "0% 100%",
+            duration: isMobile ? 0.8 : 0.95,
+            ease: "power1.inOut",
           },
-        });
+          0.18
+        ).to(
+          labsPathRef.current,
+          {
+            drawSVG: "0% 100%",
+            duration: isMobile ? 0.8 : 0.95,
+            ease: "power1.inOut",
+          },
+          ">-0.04"
+        );
 
-        // 1. Draw the flame tick (gsap-plugins DrawSVG)
-        if (flameRef.current) {
-          tl.to(flameRef.current, { drawSVG: "0% 100%", duration: 0.5 });
+        if (swashPathRef.current) {
+          tl.to(
+            swashPathRef.current,
+            {
+              drawSVG: "0% 100%",
+              duration: 0.4,
+              ease: "power2.out",
+            },
+            ">-0.08"
+          );
         }
 
-        // 2. Draw "h" arch
-        if (archRef.current) {
-          tl.to(archRef.current, { drawSVG: "0% 100%", duration: 0.7 }, "<0.2");
-        }
-
-        // 3. Fade wordmark in
-        if (wordmarkRef.current) {
-          tl.to(wordmarkRef.current, { autoAlpha: 1, duration: 0.4 }, "+=0.1");
-        }
-        if (taglineRef.current) {
-          tl.to(taglineRef.current, { autoAlpha: 1, duration: 0.35 }, "<0.15");
-        }
-
-        // 4. Hold briefly
-        tl.to({}, { duration: 0.5 });
+        // Required 1 second pause after handwriting completes
+        tl.to({}, { duration: 1.0 })
+          .to(
+            svgWrapRef.current,
+            { autoAlpha: 0, y: -24, duration: 0.32, ease: "power2.in" },
+            ">"
+          )
+          // 7 Electric Lime panels glide upward one by one
+          .to(
+            slides,
+            {
+              yPercent: -100,
+              duration: isMobile ? 0.55 : 0.65,
+              stagger: isMobile ? 0.085 : 0.11,
+              ease: "power4.inOut",
+            },
+            "<0.06"
+          );
       });
 
       return () => mm.revert();
     },
-    { scope: containerRef }
+    { scope: rootRef }
   );
 
   return (
     <div
-      ref={maskRef}
-      className="fixed inset-0 z-[100] flex items-center justify-center overflow-hidden"
-      style={{ backgroundColor: "var(--dark)" }}
-      aria-label="Loading Inan Infinites"
+      ref={rootRef}
+      className="fixed inset-0 z-[100] overflow-hidden select-none"
+      aria-label="Loading Inan Labs"
       role="status"
       suppressHydrationWarning
     >
-      <div ref={containerRef} className="flex flex-col items-center gap-6" suppressHydrationWarning>
-        {/* SVG monogram — stroke-only paths for DrawSVG */}
+      {/* 7 seamless Electric Lime vertical slides */}
+      <div className="absolute inset-0 flex w-full h-full" suppressHydrationWarning>
+        {Array.from({ length: SLIDE_COUNT }).map((_, idx) => (
+          <div
+            key={idx}
+            ref={(el) => {
+              if (el) slidesRef.current[idx] = el;
+            }}
+            className="h-full flex-1 will-change-transform"
+            style={{
+              backgroundColor: "var(--gsap-green)",
+              marginRight: idx < SLIDE_COUNT - 1 ? "-1px" : "0",
+            }}
+            suppressHydrationWarning
+          />
+        ))}
+      </div>
+
+      {/* Starts hidden via inline styles so zero full-text frame flashes before DrawSVG begins */}
+      <div
+        ref={svgWrapRef}
+        className="relative z-10 flex items-center justify-center w-full h-full px-6 pointer-events-none"
+        style={{ opacity: 0, visibility: "hidden" }}
+        suppressHydrationWarning
+      >
         <svg
-          viewBox="0 0 90 90"
-          width="120"
-          height="120"
+          viewBox="0 0 580 165"
+          className="w-[84vw] max-w-[540px] h-auto overflow-visible"
+          shapeRendering="geometricPrecision"
           fill="none"
           xmlns="http://www.w3.org/2000/svg"
-          aria-hidden="true"
+          aria-label="Inan Labs"
         >
-          {/* Flame tick — needs stroke + stroke-width for DrawSVG (gsap-plugins) */}
           <path
-            ref={flameRef}
-            d="M30 10 C30 10 22 20 22 28 C22 34 25.5 37.5 30 37.5 C34.5 37.5 38 34 38 28 C38 20 30 10 30 10 Z"
-            stroke="var(--gsap-green)"
-            strokeWidth="2"
+            ref={inanPathRef}
+            d={INAN_PATH}
+            stroke="#080a09"
+            strokeWidth="4.6"
             strokeLinecap="round"
             strokeLinejoin="round"
           />
-
-          {/* "i" stem */}
-          <rect
-            ref={stemIRef as React.RefObject<SVGRectElement>}
-            x="27"
-            y="42"
-            width="6"
-            height="40"
-            rx="3"
-            stroke="var(--light)"
-            strokeWidth="2"
-            strokeLinecap="round"
-            // Rect needs to be cast for DrawSVG — use path equivalent via stroke
-          />
-
-          {/* "h" left stem */}
-          <rect
-            ref={stemHRef as React.RefObject<SVGRectElement>}
-            x="46"
-            y="42"
-            width="6"
-            height="40"
-            rx="3"
-            stroke="var(--light)"
-            strokeWidth="2"
-            strokeLinecap="round"
-          />
-
-          {/* "h" arch */}
           <path
-            ref={archRef}
-            d="M52 56 C52 48 58 44 63 44 C68 44 74 48 74 56 L74 82 L68 82 L68 56 C68 52 65.5 49.5 63 49.5 C60.5 49.5 58 52 58 56 L58 82 L52 82"
-            stroke="var(--light)"
-            strokeWidth="2"
+            ref={labsPathRef}
+            d={LABS_PATH}
+            stroke="#080a09"
+            strokeWidth="4.6"
             strokeLinecap="round"
             strokeLinejoin="round"
           />
-        </svg>
-
-        {/* Wordmark */}
-        <svg
-          viewBox="0 0 280 50"
-          width="240"
-          height="40"
-          fill="none"
-          xmlns="http://www.w3.org/2000/svg"
-          aria-hidden="true"
-        >
-          <text
-            ref={wordmarkRef}
-            x="140"
-            y="28"
-            fontFamily="var(--font-sans)"
-            fontSize="18"
-            fontWeight="900"
-            letterSpacing="2"
-            fill="var(--light)"
-            textAnchor="middle"
-          >
-            INAN INFINITES
-          </text>
-          <text
-            ref={taglineRef}
-            x="140"
-            y="44"
-            fontFamily="var(--font-mono)"
-            fontSize="8"
-            fontWeight="700"
-            letterSpacing="4"
-            fill="var(--gsap-green)"
-            textAnchor="middle"
-          >
-            // INITIALIZING SYSTEM...
-          </text>
+          <path
+            ref={swashPathRef}
+            d="M 36 138 Q 290 124 544 134"
+            stroke="#080a09"
+            strokeWidth="3.2"
+            strokeLinecap="round"
+            opacity="0.82"
+          />
         </svg>
       </div>
     </div>

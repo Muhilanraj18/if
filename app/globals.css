@@ -102,13 +102,7 @@ body {
   background-color: var(--dark);
   color: var(--light);
   overflow-x: hidden;
-  cursor: none; /* Hidden — custom cursor replaces */
   transition: background-color 0.4s ease, color 0.4s ease;
-}
-
-/* Restore cursor on touch devices */
-@media (hover: none) {
-  body { cursor: auto; }
 }
 
 ::selection {
@@ -119,6 +113,7 @@ body {
 /* ── Typography Utilities ─────────────────────────────────────────────────── */
 .font-sans    { font-family: var(--font-sans); }
 .font-mono    { font-family: var(--font-mono); }
+.font-cursive { font-family: var(--font-cursive), cursive; }
 
 /* ── Scrollbar ────────────────────────────────────────────────────────────── */
 ::-webkit-scrollbar             { width: 6px; }
@@ -1048,23 +1043,19 @@ body {
 ══════════════════════════════════════════════════════════════════════════════ */
 
 .island {
-  position: fixed;
-  top: 0.875rem;
-  left: 50%;
-  transform: translateX(-50%);
-  z-index: 80;
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0.45rem 0.85rem;
-  background: rgba(18, 21, 19, 0.85);
+  padding: 0.5rem 0.75rem 0.5rem 1rem;
+  background: rgba(14, 17, 15, 0.88);
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.14);
   border-radius: 9999px;
-  width: calc(100% - 1.5rem);
+  width: 100%;
   max-width: 440px;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.1);
   transition: border-color 0.3s, box-shadow 0.3s, background 0.3s;
 }
 
@@ -1182,17 +1173,15 @@ body {
 
 /* ── Panel ── */
 .menu-panel {
-  position: fixed;
-  top: 4.5rem;
-  left: 50%;
-  transform: translateX(-50%);
-  background: rgba(18, 21, 19, 0.95);
+  position: relative;
+  pointer-events: auto;
+  background: rgba(14, 17, 15, 0.96);
   backdrop-filter: blur(24px);
   -webkit-backdrop-filter: blur(24px);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  border-radius: 20px;
-  padding: 1.15rem;
-  width: calc(100% - 1.5rem);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 22px;
+  padding: 1rem;
+  width: 100%;
   max-width: 440px;
   box-shadow: 0 24px 60px rgba(0, 0, 0, 0.8), 0 0 25px rgba(157, 255, 47, 0.08);
   visibility: hidden; /* GSAP autoAlpha handles this */

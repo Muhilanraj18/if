@@ -50,15 +50,19 @@ export default function KineticLoader({ onComplete, preloaderDone = true }: Kine
           },
         });
 
+        const isMobile = window.innerWidth < 768;
         const customEase = "expo.inOut";
+        const scaleTarget = isMobile ? 1.65 : 2.2;
+        const mainDur = isMobile ? 1.25 : 1.6;
+        const slideOutDur = isMobile ? 1.15 : 1.5;
 
         // Main scaling and rotation — uses translateZ to stay on GPU compositor
         tl.to(kineticType, {
-          duration: 1.6,
+          duration: mainDur,
           ease: customEase,
-          scale: 2.2,
+          scale: scaleTarget,
           rotation: -90,
-          z: 0.01, // force GPU layer
+          z: 0.01,
         });
 
         // Odd lines slide left
@@ -66,10 +70,10 @@ export default function KineticLoader({ onComplete, preloaderDone = true }: Kine
           oddLines,
           {
             keyframes: [
-              { x: "20%", duration: 1, ease: customEase },
-              { x: "-200%", duration: 1.5, ease: customEase },
+              { x: "20%", duration: mainDur * 0.62, ease: customEase },
+              { x: "-200%", duration: slideOutDur, ease: customEase },
             ],
-            stagger: 0.08,
+            stagger: isMobile ? 0.055 : 0.08,
           },
           0
         );
@@ -79,10 +83,10 @@ export default function KineticLoader({ onComplete, preloaderDone = true }: Kine
           evenLines,
           {
             keyframes: [
-              { x: "-20%", duration: 1, ease: customEase },
-              { x: "200%", duration: 1.5, ease: customEase },
+              { x: "-20%", duration: mainDur * 0.62, ease: customEase },
+              { x: "200%", duration: slideOutDur, ease: customEase },
             ],
-            stagger: 0.08,
+            stagger: isMobile ? 0.055 : 0.08,
           },
           0
         );
@@ -92,10 +96,10 @@ export default function KineticLoader({ onComplete, preloaderDone = true }: Kine
           typeLines,
           {
             keyframes: [
-              { opacity: 1, duration: 1, ease: customEase },
-              { opacity: 0, duration: 1.5, ease: customEase },
+              { opacity: 1, duration: mainDur * 0.62, ease: customEase },
+              { opacity: 0, duration: slideOutDur, ease: customEase },
             ],
-            stagger: 0.05,
+            stagger: isMobile ? 0.035 : 0.05,
           },
           0
         );
@@ -145,7 +149,7 @@ export default function KineticLoader({ onComplete, preloaderDone = true }: Kine
               WebkitFontSmoothing: "subpixel-antialiased",
             }}
           >
-            INAN INFINITES INAN INFINITES INAN INFINITES
+            INAN LABS INAN LABS INAN LABS
           </div>
         ))}
       </div>

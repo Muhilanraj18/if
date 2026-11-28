@@ -14,18 +14,29 @@ export default function TextMarquee() {
   useGSAP(
     () => {
       if (!textRef.current) return;
-      
-      // Moving in horizontal direction when scrolling
-      gsap.to(textRef.current, {
-        xPercent: -50,
-        ease: "none",
-        scrollTrigger: {
-          trigger: sectionRef.current,
-          start: "top bottom",
-          end: "bottom top",
-          scrub: 1, // Tie it directly to the scrollbar
+      const mm = gsap.matchMedia();
+
+      mm.add(
+        {
+          isMobile: "(max-width: 767px)",
+          isDesktop: "(min-width: 768px)",
         },
-      });
+        (ctx) => {
+          const { isMobile } = ctx.conditions ?? { isMobile: false };
+          gsap.to(textRef.current, {
+            xPercent: isMobile ? -38 : -50,
+            ease: "none",
+            scrollTrigger: {
+              trigger: sectionRef.current,
+              start: "top bottom",
+              end: "bottom top",
+              scrub: isMobile ? 0.65 : 1,
+            },
+          });
+        }
+      );
+
+      return () => mm.revert();
     },
     { scope: sectionRef }
   );
@@ -41,11 +52,11 @@ export default function TextMarquee() {
         className="flex gap-8 md:gap-16 whitespace-nowrap will-change-transform font-sans font-black uppercase text-[var(--dark)] opacity-90"
         style={{ width: "max-content", fontSize: "clamp(2rem, 6vw, 4rem)", letterSpacing: "-0.02em", lineHeight: 1 }}
       >
-        <span>WE ARE INAN INFINITES.</span>
+        <span>WE ARE INAN LABS.</span>
         <span className="opacity-50">{"//"}</span>
         <span>WE BUILD THE FUTURE.</span>
         <span className="opacity-50">{"//"}</span>
-        <span>WE ARE INAN INFINITES.</span>
+        <span>WE ARE INAN LABS.</span>
         <span className="opacity-50">{"//"}</span>
         <span>WE BUILD THE FUTURE.</span>
       </div>

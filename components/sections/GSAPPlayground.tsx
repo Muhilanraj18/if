@@ -24,91 +24,94 @@ export default function GSAPPlayground() {
 
   useGSAP(
     () => {
-      /* ── 1. Heading Entrance (Jumping & Flying) ───────────────────────────── */
+      /* ── 1. Heading Entrance (calibrated scatter radius for mobile vs desktop) ── */
       if (headingRef.current) {
         const split = new SplitText(headingRef.current, { type: "chars" });
+        const isMobile = typeof window !== "undefined" && window.innerWidth < 768;
+        const spread = isMobile ? 42 : 100;
+        const rotRange = isMobile ? 40 : 90;
+
         gsap.from(split.chars, {
           opacity: 0,
-          y: () => gsap.utils.random(-100, 100),
-          x: () => gsap.utils.random(-100, 100),
-          rotation: () => gsap.utils.random(-90, 90),
-          duration: 1.2,
-          stagger: 0.05,
+          y: () => gsap.utils.random(-spread, spread),
+          x: () => gsap.utils.random(-spread, spread),
+          rotation: () => gsap.utils.random(-rotRange, rotRange),
+          duration: isMobile ? 0.8 : 1.15,
+          stagger: isMobile ? 0.03 : 0.05,
           ease: "back.out(1.7)",
           scrollTrigger: {
             trigger: headingRef.current,
-            start: "top 80%",
-            toggleActions: "play none none reverse",
-          }
+            start: "top 92%",
+            once: true,
+          },
         });
       }
 
-      /* ── 2. Horizontal Scroll Setup ─────────────────────────────── */
-      let mm = gsap.matchMedia();
-
-      mm.add("(min-width: 1024px)", () => {
-        if (!horizontalContainerRef.current) return;
-        
-        const tl = gsap.timeline({
-          scrollTrigger: {
-            trigger: sectionRef.current,
-            pin: true,
-            scrub: true,
-            start: "bottom bottom",
-            end: () => `+=${horizontalContainerRef.current!.scrollWidth * 0.6}`,
-          }
-        });
-
-        // Translate the container to the left
-        tl.to(horizontalContainerRef.current, {
-          x: () => {
-            const container = horizontalContainerRef.current!;
-            const scrollWidth = container.scrollWidth;
-            const containerLeft = container.getBoundingClientRect().left;
-            return -(scrollWidth - window.innerWidth + containerLeft + 24);
-          },
-          ease: "none",
-        });
-
-        // Inner elements animate relative to scrub timeline
-        tl.to(butterflyRef.current, { y: -30, rotation: 10, ease: "sine.inOut" }, 0);
-        tl.to(ballRef.current, { x: 40, rotation: 360, ease: "none" }, 0);
-        tl.to(windmillBladesRef.current, { rotation: 720, ease: "none" }, 0);
-        tl.to(kiteRef.current, { y: -40, x: 20, rotation: -15, ease: "power1.inOut" }, 0);
-      });
-
-      mm.add("(max-width: 1023px)", () => {
-        if (!horizontalContainerRef.current) return;
+      /* ── 2. Unified Card + Scrub Animations (Desktop + Mobile) ─────── */
+      if (horizontalContainerRef.current) {
         const cards = gsap.utils.toArray(".feature-card") as HTMLElement[];
-        
-        cards.forEach((card) => {
-          gsap.from(card, {
-            y: 80,
-            opacity: 0,
-            scale: 0.9,
-            duration: 0.8,
-            ease: "power3.out",
+        const isMobile = typeof window !== "undefined" && window.innerWidth < 768;
+
+        gsap.from(cards, {
+          y: isMobile ? 28 : 40,
+          opacity: 0,
+          scale: 0.95,
+          duration: isMobile ? 0.55 : 0.7,
+          stagger: isMobile ? 0.055 : 0.08,
+          ease: "back.out(1.4)",
+          scrollTrigger: {
+            trigger: horizontalContainerRef.current,
+            start: "top 92%",
+            once: true,
+          },
+        });
+
+        const mm = gsap.matchMedia();
+
+        mm.add("(min-width: 1024px)", () => {
+          const tl = gsap.timeline({
             scrollTrigger: {
-              trigger: card,
-              start: "top 85%",
-              toggleActions: "play none none reverse",
+              trigger: sectionRef.current,
+              pin: true,
+              scrub: true,
+              start: "bottom bottom",
+              end: () => `+=${Math.max(400, horizontalContainerRef.current!.scrollWidth * 0.6)}`,
+              invalidateOnRefresh: true,
             },
           });
+
+          tl.to(horizontalContainerRef.current, {
+            x: () => {
+              const container = horizontalContainerRef.current!;
+              const scrollWidth = container.scrollWidth;
+              const containerLeft = container.getBoundingClientRect().left;
+              const delta = scrollWidth - window.innerWidth + containerLeft + 24;
+              return delta > 0 ? -delta : 0;
+            },
+            ease: "none",
+          });
+
+          tl.to(butterflyRef.current, { y: -30, rotation: 10, ease: "sine.inOut" }, 0);
+          tl.to(ballRef.current, { x: 40, rotation: 360, ease: "none" }, 0);
+          tl.to(windmillBladesRef.current, { rotation: 720, ease: "none" }, 0);
+          tl.to(kiteRef.current, { y: -40, x: 20, rotation: -15, ease: "power1.inOut" }, 0);
         });
 
-        const scrollTl = gsap.timeline({
-          scrollTrigger: {
-            trigger: sectionRef.current,
-            start: "top bottom",
-            end: "bottom top",
-            scrub: 1,
-          },
+        mm.add("(max-width: 1023px)", () => {
+          const scrollTl = gsap.timeline({
+            scrollTrigger: {
+              trigger: sectionRef.current,
+              start: "top bottom",
+              end: "bottom top",
+              scrub: 1,
+            },
+          });
+          scrollTl.to(butterflyRef.current, { y: -30, rotation: 10, ease: "sine.inOut" }, 0);
+          scrollTl.to(ballRef.current, { x: 40, rotation: 360, ease: "none" }, 0);
+          scrollTl.to(windmillBladesRef.current, { rotation: 720, ease: "none" }, 0);
+          scrollTl.to(kiteRef.current, { y: -40, x: 20, rotation: -15, ease: "power1.inOut" }, 0);
         });
-        scrollTl.to(butterflyRef.current, { y: -30, rotation: 10, ease: "sine.inOut" }, 0);
-        scrollTl.to(ballRef.current, { x: 40, rotation: 360, ease: "none" }, 0);
-        scrollTl.to(windmillBladesRef.current, { rotation: 720, ease: "none" }, 0);
-        scrollTl.to(kiteRef.current, { y: -40, x: 20, rotation: -15, ease: "power1.inOut" }, 0);
-      });
+      }
 
       // Butterfly wings: infinite flapping
       if (leftWingRef.current && rightWingRef.current) {
@@ -238,7 +241,7 @@ export default function GSAPPlayground() {
         <div ref={headingRef} className="flex flex-col items-center text-center">
           <SectionDivider variant="neon" showTagline={false} />
           <p className="font-mono text-[var(--gsap-purple)] text-xs tracking-[0.4em] uppercase font-bold mb-6 mt-12">
-            // CREATIVE ENGINEERING
+            {"// CREATIVE ENGINEERING"}
           </p>
           <h2
             className="font-sans font-black text-[var(--light)] uppercase mb-6"
@@ -257,24 +260,24 @@ export default function GSAPPlayground() {
         </div>
       </div>
 
-      <div className="max-w-6xl mx-auto px-6 relative z-10 w-full overflow-visible">
-        {/* ── BENTO METRICS GRID ── */}
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 relative z-10 w-full overflow-visible">
+        {/* ── BENTO METRICS GRID (Clean readable sizes on mobile + desktop) ── */}
         <div
           ref={horizontalContainerRef}
-          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 w-full"
+          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5 w-full"
           style={{ willChange: "transform" }}
         >
           {/* Stat Card — Projects */}
-          <div className="feature-card col-span-1 !min-h-[220px] !items-start !justify-between !p-8">
+          <div className="feature-card col-span-1 !min-h-[200px] sm:!min-h-[220px] !items-start !justify-between !p-6 sm:!p-8">
             <div>
-              <p className="font-mono text-[10px] tracking-[0.3em] uppercase mb-3" style={{ color: "var(--gsap-green)" }}># Delivered</p>
-              <p className="font-sans font-black text-[var(--light)]" style={{ fontSize: "5rem", lineHeight: 1, letterSpacing: "-0.06em" }}>
-                120<span className="text-[var(--gsap-green)]" style={{ fontSize: "3rem" }}>+</span>
+              <p className="font-mono text-xs tracking-[0.26em] uppercase mb-3" style={{ color: "var(--gsap-green)" }}># Delivered</p>
+              <p className="font-sans font-black text-[var(--light)]" style={{ fontSize: "clamp(3.2rem, 7vw, 5rem)", lineHeight: 1, letterSpacing: "-0.06em" }}>
+                02<span className="text-[var(--gsap-green)]" style={{ fontSize: "clamp(1.6rem, 3vw, 2.2rem)" }}> / 01</span>
               </p>
-              <p className="font-mono text-xs text-[var(--light)] opacity-45 mt-2">Projects shipped worldwide</p>
+              <p className="font-mono text-sm text-[var(--light)] opacity-55 mt-2">Projects shipped for our partner client</p>
             </div>
-            <div ref={butterflyRef} className="absolute bottom-4 right-6 opacity-30 will-change-transform z-0 pointer-events-none">
-              <svg viewBox="-72 -58 144 114" width="70" height="56" xmlns="http://www.w3.org/2000/svg">
+            <div ref={butterflyRef} className="absolute bottom-4 right-5 opacity-30 will-change-transform z-0 pointer-events-none">
+              <svg viewBox="-72 -58 144 114" className="w-[62px] h-[48px] sm:w-[70px] sm:h-[56px]" xmlns="http://www.w3.org/2000/svg">
                 <g ref={leftWingRef}>
                   <ellipse cx="-33" cy="-18" rx="37" ry="23" fill="#FF7A2F" opacity="0.96" />
                   <ellipse cx="-25" cy="15"  rx="24" ry="17" fill="#FFB347" opacity="0.88" />
@@ -288,17 +291,17 @@ export default function GSAPPlayground() {
             </div>
           </div>
 
-          {/* Stat Card — Clients */}
-          <div className="feature-card col-span-1 !min-h-[220px] !items-start !justify-between !p-8">
+          {/* Stat Card — Custom Engineering */}
+          <div className="feature-card col-span-1 !min-h-[200px] sm:!min-h-[220px] !items-start !justify-between !p-6 sm:!p-8">
             <div>
-              <p className="font-mono text-[10px] tracking-[0.3em] uppercase mb-3" style={{ color: "var(--gsap-teal)" }}># Global Reach</p>
-              <p className="font-sans font-black text-[var(--light)]" style={{ fontSize: "5rem", lineHeight: 1, letterSpacing: "-0.06em" }}>
-                18<span className="text-[var(--gsap-teal)]" style={{ fontSize: "3rem" }}>+</span>
+              <p className="font-mono text-xs tracking-[0.26em] uppercase mb-3" style={{ color: "var(--gsap-teal)" }}># Bespoke Code</p>
+              <p className="font-sans font-black text-[var(--light)]" style={{ fontSize: "clamp(3.2rem, 7vw, 5rem)", lineHeight: 1, letterSpacing: "-0.06em" }}>
+                100<span className="text-[var(--gsap-teal)]" style={{ fontSize: "clamp(2rem, 3.5vw, 3rem)" }}>%</span>
               </p>
-              <p className="font-mono text-xs text-[var(--light)] opacity-45 mt-2">Countries served</p>
+              <p className="font-mono text-sm text-[var(--light)] opacity-55 mt-2">Custom built at Inan Labs</p>
             </div>
-            <div ref={kiteRef} className="absolute bottom-4 right-6 opacity-25 will-change-transform z-0 pointer-events-none">
-              <svg viewBox="-68 -92 136 200" width="50" height="120" xmlns="http://www.w3.org/2000/svg">
+            <div ref={kiteRef} className="absolute bottom-3 right-5 opacity-25 will-change-transform z-0 pointer-events-none">
+              <svg viewBox="-68 -92 136 200" className="w-[44px] h-[96px] sm:w-[50px] sm:h-[120px]" xmlns="http://www.w3.org/2000/svg">
                 <path d="M0,-88 L62,0 L0,88 L-62,0 Z" fill="#2aabff" />
                 <path d="M0,-88 L62,0 L0,0 Z" fill="rgba(255,255,255,0.12)" />
                 <line x1="-62" y1="0" x2="62" y2="0" stroke="rgba(255,255,255,0.4)" strokeWidth="2" />
@@ -308,16 +311,16 @@ export default function GSAPPlayground() {
           </div>
 
           {/* Stat Card — Uptime */}
-          <div className="feature-card col-span-1 !min-h-[220px] !items-start !justify-between !p-8">
+          <div className="feature-card col-span-1 !min-h-[200px] sm:!min-h-[220px] !items-start !justify-between !p-6 sm:!p-8">
             <div>
-              <p className="font-mono text-[10px] tracking-[0.3em] uppercase mb-3" style={{ color: "var(--gsap-purple)" }}># Reliability</p>
-              <p className="font-sans font-black text-[var(--light)]" style={{ fontSize: "5rem", lineHeight: 1, letterSpacing: "-0.06em" }}>
-                99.<span className="text-[var(--gsap-purple)]" style={{ fontSize: "2.5rem" }}>9%</span>
+              <p className="font-mono text-xs tracking-[0.26em] uppercase mb-3" style={{ color: "var(--gsap-purple)" }}># Reliability</p>
+              <p className="font-sans font-black text-[var(--light)]" style={{ fontSize: "clamp(3.2rem, 7vw, 5rem)", lineHeight: 1, letterSpacing: "-0.06em" }}>
+                99.<span className="text-[var(--gsap-purple)]" style={{ fontSize: "clamp(1.75rem, 3vw, 2.5rem)" }}>9%</span>
               </p>
-              <p className="font-mono text-xs text-[var(--light)] opacity-45 mt-2">Average platform uptime</p>
+              <p className="font-mono text-sm text-[var(--light)] opacity-55 mt-2">Cloud uptime standard</p>
             </div>
-            <div ref={ballRef} className="absolute bottom-4 right-6 opacity-20 will-change-transform z-0 pointer-events-none">
-              <svg viewBox="-46 -46 92 92" width="64" height="64" xmlns="http://www.w3.org/2000/svg">
+            <div ref={ballRef} className="absolute bottom-4 right-5 opacity-20 will-change-transform z-0 pointer-events-none">
+              <svg viewBox="-46 -46 92 92" className="w-[56px] h-[56px] sm:w-[64px] sm:h-[64px]" xmlns="http://www.w3.org/2000/svg">
                 <circle r="44" fill="#c026ff" />
                 <path d="M-44,0 Q0,-22 44,0" fill="none" stroke="rgba(255,255,255,0.28)" strokeWidth="3" />
                 <circle cx="-13" cy="-15" r="12" fill="rgba(255,255,255,0.22)" />
@@ -326,22 +329,22 @@ export default function GSAPPlayground() {
           </div>
 
           {/* Wide card — Capabilities */}
-          <div className="feature-card col-span-1 sm:col-span-2 !min-h-[200px] !items-start !p-8">
-            <p className="font-mono text-[10px] tracking-[0.3em] uppercase mb-5" style={{ color: "var(--gsap-amber)" }}># What We Master</p>
-            <div className="flex flex-wrap gap-2.5">
+          <div className="feature-card col-span-1 sm:col-span-2 !min-h-[190px] sm:!min-h-[200px] !items-start !p-6 sm:!p-8">
+            <p className="font-mono text-xs tracking-[0.26em] uppercase mb-4 sm:mb-5" style={{ color: "var(--gsap-amber)" }}># Inan Labs Stack</p>
+            <div className="flex flex-wrap gap-2 sm:gap-2.5">
               {[
-                "Product Engineering", "AI & LLM Integration", "Cloud Infrastructure",
-                "Real-time Systems", "Mobile Apps", "API Design",
-                "Data Pipelines", "DevOps & CI/CD", "UX Engineering",
-                "Security Hardening",
+                "SEO & Growth", "Digital Marketing", "Web Development",
+                "Mobile Apps", "Billing Software", "Custom Software",
+                "SaaS Platforms", "PaaS Cloud", "APIs & DevOps",
+                "UI/UX Engineering",
               ].map((cap) => (
                 <span
                   key={cap}
-                  className="font-mono text-[11px] font-bold tracking-wider uppercase px-3 py-1.5 rounded-full"
+                  className="font-mono text-xs font-bold tracking-wider uppercase px-3 py-1.5 rounded-full"
                   style={{
                     background: "linear-gradient(135deg, rgba(255,255,255,0.09) 0%, rgba(255,255,255,0.04) 100%)",
                     border: "1px solid rgba(255,255,255,0.14)",
-                    color: "rgba(240,242,239,0.8)",
+                    color: "rgba(240,242,239,0.85)",
                     boxShadow: "inset 0 1px 0 rgba(255,255,255,0.2)",
                   }}
                 >
@@ -352,16 +355,16 @@ export default function GSAPPlayground() {
           </div>
 
           {/* Windmill card — Speed stat */}
-          <div className="feature-card col-span-1 !min-h-[200px] !items-start !justify-between !p-8">
+          <div className="feature-card col-span-1 !min-h-[190px] sm:!min-h-[200px] !items-start !justify-between !p-6 sm:!p-8">
             <div>
-              <p className="font-mono text-[10px] tracking-[0.3em] uppercase mb-3" style={{ color: "var(--gsap-blue)" }}># Ship Speed</p>
-              <p className="font-sans font-black text-[var(--light)]" style={{ fontSize: "5rem", lineHeight: 1, letterSpacing: "-0.06em" }}>
-                2<span className="text-[var(--gsap-blue)]" style={{ fontSize: "2.2rem" }}>wks</span>
+              <p className="font-mono text-xs tracking-[0.26em] uppercase mb-3" style={{ color: "var(--gsap-blue)" }}># Ship Speed</p>
+              <p className="font-sans font-black text-[var(--light)]" style={{ fontSize: "clamp(3.2rem, 7vw, 5rem)", lineHeight: 1, letterSpacing: "-0.06em" }}>
+                2<span className="text-[var(--gsap-blue)]" style={{ fontSize: "clamp(1.6rem, 2.8vw, 2.2rem)" }}>wks</span>
               </p>
-              <p className="font-mono text-xs text-[var(--light)] opacity-45 mt-2">Average MVP to production</p>
+              <p className="font-mono text-sm text-[var(--light)] opacity-55 mt-2">Average MVP to production</p>
             </div>
-            <div ref={windmillBladesRef} className="absolute bottom-4 right-4 opacity-20 z-0 pointer-events-none" style={{ width: 60, height: 60 }}>
-              <svg viewBox="-60 -60 120 120" width="60" height="60" xmlns="http://www.w3.org/2000/svg">
+            <div ref={windmillBladesRef} className="absolute bottom-4 right-4 opacity-20 z-0 pointer-events-none w-[52px] h-[52px] sm:w-[60px] sm:h-[60px]">
+              <svg viewBox="-60 -60 120 120" className="w-full h-full" xmlns="http://www.w3.org/2000/svg">
                 <rect x="-7" y="-58" width="14" height="60" rx="7" fill="#9dff2f" />
                 <rect x="2" y="-7" width="58" height="14" rx="7" fill="#9dff2f" />
                 <rect x="-7" y="-2" width="14" height="60" rx="7" fill="rgba(157,255,47,0.6)" />

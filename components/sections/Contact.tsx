@@ -1,48 +1,195 @@
 /**
- * Contact Section — Chapter 8: GSAP Aesthetic
+ * Contact Section — Inan Labs
  *
- * Super 3D claymorphism form. No placeholders.
+ * Super 3D claymorphism form + contact cards + full edge-to-edge "INAN LABS"
+ * wordmark at the bottom with physical pull-and-release elastic rubber bounce.
  */
 
 "use client";
 
-import React, { useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { SplitText } from "gsap/SplitText";
 import SectionDivider from "@/components/ui/SectionDivider";
 import { createLineReveal } from "@/lib/animations/textReveal";
+import { trackMetaEvent } from "@/components/MetaPixel";
 
-gsap.registerPlugin(ScrollTrigger);
+gsap.registerPlugin(ScrollTrigger, SplitText);
 
 export default function Contact() {
   const sectionRef = useRef<HTMLElement>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
+  const brandWrapRef = useRef<HTMLDivElement>(null);
+  const giantBrandRef = useRef<HTMLDivElement>(null);
   const [submitted, setSubmitted] = useState(false);
   const [formData, setFormData] = useState({ name: "", email: "", message: "" });
   const [errors, setErrors] = useState<{ name?: string; email?: string; message?: string }>({});
   const [touched, setTouched] = useState<{ name?: boolean; email?: boolean; message?: boolean }>({});
 
+  // Auto-fit INAN LABS edge-to-edge across full viewport width on every breakpoint
+  useEffect(() => {
+    const fitWordmark = () => {
+      const wrap = brandWrapRef.current;
+      const el = giantBrandRef.current;
+      if (!wrap || !el) return;
+      const targetWidth = Math.max(200, wrap.clientWidth - 8);
+
+      el.style.fontSize = "100px";
+      const measured = el.scrollWidth;
+      if (measured > 0) {
+        const fitted = (100 * targetWidth) / measured;
+        el.style.fontSize = `${fitted}px`;
+      }
+    };
+
+    fitWordmark();
+    document.fonts?.ready?.then(fitWordmark);
+
+    let ro: ResizeObserver | null = null;
+    if (typeof ResizeObserver !== "undefined" && brandWrapRef.current) {
+      ro = new ResizeObserver(fitWordmark);
+      ro.observe(brandWrapRef.current);
+    }
+    window.addEventListener("resize", fitWordmark);
+    return () => {
+      ro?.disconnect();
+      window.removeEventListener("resize", fitWordmark);
+    };
+  }, []);
+
   useGSAP(
     () => {
       if (!headingRef.current) return;
 
-      createLineReveal(headingRef.current, { start: "top 80%" });
+      const mm = gsap.matchMedia();
 
-      gsap.set(".gsap-contact-element", { y: 50, opacity: 0, scale: 0.96 });
-      gsap.to(".gsap-contact-element", {
-        y: 0,
-        opacity: 1,
-        scale: 1,
-        duration: 0.9,
-        stagger: 0.12,
-        ease: "back.out(1.6)",
-        scrollTrigger: {
-          trigger: ".gsap-contact-grid",
-          start: "top 85%",
-          once: true,
+      createLineReveal(headingRef.current, { start: "top 90%" });
+
+      mm.add(
+        {
+          isMobile: "(max-width: 767px)",
+          isDesktop: "(min-width: 768px)",
         },
-      });
+        (ctx) => {
+          const { isMobile } = ctx.conditions ?? { isMobile: false };
+          gsap.from(".gsap-contact-element", {
+            y: isMobile ? 26 : 40,
+            opacity: 0,
+            scale: 0.97,
+            duration: isMobile ? 0.6 : 0.85,
+            stagger: isMobile ? 0.06 : 0.1,
+            ease: "back.out(1.5)",
+            scrollTrigger: {
+              trigger: ".gsap-contact-grid",
+              start: "top 94%",
+              once: true,
+            },
+          });
+        }
+      );
+
+      // Edge-to-edge INAN LABS: ALL letters bounce strictly UPWARD in unison like stretched rubber
+      if (giantBrandRef.current) {
+        const brandSplit = new SplitText(giantBrandRef.current, {
+          type: "chars",
+          reduceWhiteSpace: false,
+        });
+        const chars = brandSplit.chars as HTMLElement[];
+        chars.forEach((ch) => {
+          if (ch.textContent === " " || ch.textContent === "\u00a0") {
+            ch.style.width = "0.28em";
+          }
+        });
+        gsap.set(chars, {
+          display: "inline-block",
+          transformOrigin: "50% 100%",
+          willChange: "transform",
+        });
+
+        let lastBounceAt = 0;
+        const triggerElasticUpwardBounce = (power = 1) => {
+          const now = Date.now();
+          if (now - lastBounceAt < 280) return;
+          lastBounceAt = now;
+
+          const isMobile = window.innerWidth < 768;
+          const upLift = (isMobile ? -26 : -36) * Math.min(1.2, power);
+          const stretchY = 1 + (isMobile ? 0.18 : 0.2) * Math.min(1.2, power);
+
+          const tl = gsap.timeline();
+
+          // 1. Silky upward rubber launch (all letters move upward in unison)
+          tl.to(chars, {
+            scaleY: stretchY,
+            scaleX: 0.96,
+            y: upLift,
+            rotation: 0,
+            duration: 0.28,
+            ease: "sine.out",
+            overwrite: "auto",
+          })
+            // 2. Smooth harmonic elastic rebound settling cleanly back in place
+            .to(chars, {
+              scaleY: 1,
+              scaleX: 1,
+              y: 0,
+              rotation: 0,
+              duration: 1.25,
+              ease: "elastic.out(1.0, 0.38)",
+            });
+        };
+
+        ScrollTrigger.create({
+          trigger: giantBrandRef.current,
+          start: "top 95%",
+          onEnter: () => triggerElasticUpwardBounce(1),
+          onEnterBack: () => triggerElasticUpwardBounce(0.9),
+        });
+
+        const onDeepWheel = (e: WheelEvent) => {
+          if (e.deltaY <= 0) return;
+          const atBottom =
+            window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 40;
+          if (atBottom) {
+            triggerElasticUpwardBounce(Math.min(1.25, 0.9 + Math.abs(e.deltaY) / 260));
+          }
+        };
+
+        let touchStartY = 0;
+        const onTouchStart = (e: TouchEvent) => {
+          touchStartY = e.touches[0]?.clientY ?? 0;
+        };
+        const onTouchEnd = (e: TouchEvent) => {
+          const endY = e.changedTouches[0]?.clientY ?? touchStartY;
+          const pullDelta = touchStartY - endY;
+          const atBottom =
+            window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 40;
+          if (pullDelta > 20 && atBottom) {
+            triggerElasticUpwardBounce(1.12);
+          }
+        };
+
+        window.addEventListener("wheel", onDeepWheel, { passive: true });
+        window.addEventListener("touchstart", onTouchStart, { passive: true });
+        window.addEventListener("touchend", onTouchEnd, { passive: true });
+
+        const el = giantBrandRef.current;
+        const onTapBounce = () => triggerElasticUpwardBounce(1.15);
+        el.addEventListener("click", onTapBounce);
+
+        return () => {
+          window.removeEventListener("wheel", onDeepWheel);
+          window.removeEventListener("touchstart", onTouchStart);
+          window.removeEventListener("touchend", onTouchEnd);
+          el.removeEventListener("click", onTapBounce);
+          brandSplit.revert();
+          mm.revert();
+        };
+      }
+
+      return () => mm.revert();
     },
     { scope: sectionRef }
   );
@@ -61,11 +208,11 @@ export default function Contact() {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    // Mark all fields as touched to show any errors
     setTouched({ name: true, email: true, message: true });
     const errs = validate(formData);
     setErrors(errs);
     if (Object.keys(errs).length > 0) return;
+    trackMetaEvent("Lead", { content_name: "Inan Labs Inquiry" });
     setSubmitted(true);
   };
 
@@ -78,8 +225,8 @@ export default function Contact() {
     <section
       ref={sectionRef}
       id="contact"
-      className="section-container min-h-screen flex flex-col items-center justify-center py-32 px-6 relative overflow-hidden bg-[var(--dark)]"
-      aria-label="Contact Inan Infinites"
+      className="section-container min-h-screen flex flex-col items-center justify-between pt-24 pb-4 px-4 sm:px-6 relative overflow-x-clip bg-[var(--dark)]"
+      aria-label="Contact Inan Labs"
     >
       {/* Premium ambient glows */}
       <div className="absolute top-[10%] left-[5%] w-[600px] h-[600px] bg-[var(--gsap-purple)] rounded-full opacity-8 blur-[140px] pointer-events-none mix-blend-screen" />
@@ -88,13 +235,12 @@ export default function Contact() {
       <div className="absolute inset-0 gsap-grid-bg opacity-15 pointer-events-none" />
 
       <div className="max-w-5xl w-full mx-auto relative z-10">
-        
         {/* Header */}
-        <div className="text-center mb-16 md:mb-24">
+        <div className="text-center mb-12 md:mb-16">
           <SectionDivider variant="cream" showTagline={false} />
           <h2
             ref={headingRef}
-            className="font-sans font-black text-[var(--light)] uppercase mt-12"
+            className="font-sans font-black text-[var(--light)] uppercase mt-8"
             style={{
               fontSize: "clamp(2.5rem, 6vw, 4.5rem)",
               letterSpacing: "-0.04em",
@@ -117,15 +263,13 @@ export default function Contact() {
 
         {/* Super 3D Clay Form Container */}
         <div
-          className="gsap-contact-element gsap-contact-grid clay-form-3d grid grid-cols-1 lg:grid-cols-5 gap-8 md:gap-12 p-8 md:p-14 relative"
+          className="gsap-contact-element gsap-contact-grid clay-form-3d grid grid-cols-1 lg:grid-cols-5 gap-8 md:gap-12 p-6 sm:p-8 md:p-14 relative"
           style={{ borderRadius: 36 }}
         >
-          {/* Layered inner ambient tint */}
           <div className="absolute inset-0 pointer-events-none z-0" style={{
             background: "radial-gradient(ellipse at 30% 0%, rgba(157,255,47,0.055) 0%, transparent 55%), radial-gradient(ellipse at 80% 100%, rgba(192,38,255,0.04) 0%, transparent 55%)",
             borderRadius: 36,
           }} />
-          {/* Bottom extrusion face — visible clay thickness */}
           <div className="absolute bottom-[-6px] left-[2%] w-[96%] h-[6px] pointer-events-none z-[-1]" style={{
             background: "rgba(0,0,0,0.5)",
             borderRadius: "0 0 36px 36px",
@@ -147,18 +291,17 @@ export default function Contact() {
                 <h3 className="font-sans font-black text-[var(--light)] text-3xl mb-3 uppercase tracking-tight">
                   Message Received
                 </h3>
-                <p className="font-mono text-[var(--light)] opacity-50 text-sm max-w-xs mx-auto">
+                <p className="font-mono text-[var(--light)] opacity-55 text-sm max-w-xs mx-auto">
                   We&apos;ll be in touch shortly.
                 </p>
               </div>
             ) : (
               <form onSubmit={handleSubmit} noValidate className="flex flex-col h-full gap-5">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-                  {/* Name Field */}
                   <div className="flex flex-col gap-2">
                     <label
                       htmlFor="contact-name"
-                      className="font-sans text-[10px] font-black tracking-[0.28em] uppercase ml-1"
+                      className="font-sans text-xs font-black tracking-[0.22em] uppercase ml-1"
                       style={{ color: "var(--gsap-green)", opacity: 0.9 }}
                     >
                       Your Name
@@ -173,23 +316,22 @@ export default function Contact() {
                         if (touched.name) setErrors(validate(updated));
                       }}
                       onBlur={() => handleBlur("name")}
-                      className={`clay-input w-full px-5 py-4 font-mono text-sm${
+                      className={`clay-input w-full px-5 py-4 font-mono text-base sm:text-sm${
                         touched.name && errors.name ? " clay-input-error" : ""
                       }`}
                       aria-describedby={errors.name ? "contact-name-error" : undefined}
                       aria-invalid={touched.name && !!errors.name}
                     />
                     {touched.name && errors.name && (
-                      <p id="contact-name-error" className="font-mono text-[10px] tracking-wider ml-1 mt-0.5" style={{ color: "#ff5a5a" }}>
+                      <p id="contact-name-error" className="font-mono text-xs tracking-wider ml-1 mt-0.5" style={{ color: "#ff5a5a" }}>
                         ⚠ {errors.name}
                       </p>
                     )}
                   </div>
-                  {/* Email Field */}
                   <div className="flex flex-col gap-2">
                     <label
                       htmlFor="contact-email"
-                      className="font-sans text-[10px] font-black tracking-[0.28em] uppercase ml-1"
+                      className="font-sans text-xs font-black tracking-[0.22em] uppercase ml-1"
                       style={{ color: "var(--gsap-teal)", opacity: 0.9 }}
                     >
                       Email Address
@@ -204,25 +346,24 @@ export default function Contact() {
                         if (touched.email) setErrors(validate(updated));
                       }}
                       onBlur={() => handleBlur("email")}
-                      className={`clay-input w-full px-5 py-4 font-mono text-sm${
+                      className={`clay-input w-full px-5 py-4 font-mono text-base sm:text-sm${
                         touched.email && errors.email ? " clay-input-error" : ""
                       }`}
                       aria-describedby={errors.email ? "contact-email-error" : undefined}
                       aria-invalid={touched.email && !!errors.email}
                     />
                     {touched.email && errors.email && (
-                      <p id="contact-email-error" className="font-mono text-[10px] tracking-wider ml-1 mt-0.5" style={{ color: "#ff5a5a" }}>
+                      <p id="contact-email-error" className="font-mono text-xs tracking-wider ml-1 mt-0.5" style={{ color: "#ff5a5a" }}>
                         ⚠ {errors.email}
                       </p>
                     )}
                   </div>
                 </div>
 
-                {/* Message Field */}
                 <div className="flex flex-col gap-2 flex-grow">
                   <label
                     htmlFor="contact-message"
-                    className="font-sans text-[10px] font-black tracking-[0.28em] uppercase ml-1"
+                    className="font-sans text-xs font-black tracking-[0.22em] uppercase ml-1"
                     style={{ color: "var(--gsap-purple)", opacity: 0.9 }}
                   >
                     Your Message
@@ -237,20 +378,19 @@ export default function Contact() {
                       if (touched.message) setErrors(validate(updated));
                     }}
                     onBlur={() => handleBlur("message")}
-                    className={`clay-input w-full px-5 py-4 font-mono text-sm resize-none flex-grow min-h-[140px]${
+                    className={`clay-input w-full px-5 py-4 font-mono text-base sm:text-sm resize-none flex-grow min-h-[140px]${
                       touched.message && errors.message ? " clay-input-error" : ""
                     }`}
                     aria-describedby={errors.message ? "contact-message-error" : undefined}
                     aria-invalid={touched.message && !!errors.message}
                   />
                   {touched.message && errors.message && (
-                    <p id="contact-message-error" className="font-mono text-[10px] tracking-wider ml-1 mt-0.5" style={{ color: "#ff5a5a" }}>
+                    <p id="contact-message-error" className="font-mono text-xs tracking-wider ml-1 mt-0.5" style={{ color: "#ff5a5a" }}>
                       ⚠ {errors.message}
                     </p>
                   )}
                 </div>
 
-                {/* Submit Button */}
                 <button
                   type="submit"
                   className="clay-btn w-full py-4 text-sm mt-2"
@@ -262,57 +402,66 @@ export default function Contact() {
           </div>
 
           {/* Details Section */}
-          <div className="gsap-contact-element lg:col-span-2 flex flex-col justify-center gap-10 lg:pl-10 border-t lg:border-t-0 lg:border-l pt-10 lg:pt-0 relative z-10"
+          <div
+            className="gsap-contact-element lg:col-span-2 flex flex-col justify-center gap-6 sm:gap-8 lg:pl-10 border-t lg:border-t-0 lg:border-l pt-8 lg:pt-0 relative z-10"
             style={{ borderColor: "rgba(255,255,255,0.08)" }}
           >
-            {/* Email */}
             <div className="group clay-card p-6" style={{ borderRadius: 20 }}>
-              <p className="font-mono text-[9px] tracking-[0.3em] uppercase mb-3 font-black" style={{ color: "var(--gsap-green)" }}>
+              <p className="font-mono text-xs tracking-[0.24em] uppercase mb-2.5 font-black" style={{ color: "var(--gsap-green)" }}>
                 Email Us
               </p>
               <a
-                href="mailto:hello@inaninfinites.com"
-                className="font-sans font-bold text-[var(--light)] text-base hover:text-[var(--gsap-green)] transition-colors break-all"
+                href="mailto:inaninfinites@gmail.com"
+                className="font-sans font-bold text-[var(--light)] text-base sm:text-lg hover:text-[var(--gsap-green)] transition-colors break-all"
               >
-                hello@inaninfinites.com
+                inaninfinites@gmail.com
               </a>
             </div>
 
-            {/* Phone */}
             <div className="group clay-card p-6" style={{ borderRadius: 20 }}>
-              <p className="font-mono text-[9px] tracking-[0.3em] uppercase mb-3 font-black" style={{ color: "var(--gsap-purple)" }}>
+              <p className="font-mono text-xs tracking-[0.24em] uppercase mb-2.5 font-black" style={{ color: "var(--gsap-purple)" }}>
                 Call Us
               </p>
               <a
-                href="tel:+919876543210"
-                className="font-sans font-bold text-[var(--light)] text-base hover:text-[var(--gsap-purple)] transition-colors"
+                href="tel:+919363621922"
+                className="font-sans font-bold text-[var(--light)] text-base sm:text-lg hover:text-[var(--gsap-purple)] transition-colors"
               >
-                +91 98765 43210
+                +91 93636 21922
               </a>
             </div>
 
-            {/* HQ */}
             <div className="group clay-card p-6" style={{ borderRadius: 20 }}>
-              <p className="font-mono text-[9px] tracking-[0.3em] uppercase mb-3 font-black" style={{ color: "var(--gsap-teal)" }}>
+              <p className="font-mono text-xs tracking-[0.24em] uppercase mb-2.5 font-black" style={{ color: "var(--gsap-teal)" }}>
                 Headquarters
               </p>
-              <p className="font-sans font-bold text-[var(--light)] text-base leading-snug">
-                Chennai, Tamil Nadu<br />India
+              <p className="font-sans font-bold text-[var(--light)] text-base sm:text-lg leading-snug">
+                Nagercoil, Tamil Nadu
+                <br />
+                India
               </p>
             </div>
           </div>
         </div>
+      </div>
 
-        {/* Footer tagline */}
-        <div className="mt-20 text-center flex flex-col items-center">
-          <div className="w-10 h-10 mb-6 flex items-center justify-center opacity-30">
-            <svg viewBox="0 0 300 300" className="w-full h-full fill-current text-[var(--light)]">
-              <path d="M181 121h-.5v-1h.5a60 60 0 1 0-60-60v.5h-1V60a60 60 0 1 0-60 60h.5v1H60a60 60 0 1 0 60 60v-.5h1v.5a60 60 0 1 0 60-60Z"/>
-            </svg>
+      {/* ── Edge-to-Edge Full-Width Smooth Upward Elastic Bouncing "INAN LABS" ── */}
+      <div
+        ref={brandWrapRef}
+        className="w-screen -mx-4 sm:-mx-6 mt-16 sm:mt-24 pt-12 sm:pt-16 pb-2 text-center overflow-visible relative z-10 select-none flex justify-center items-end"
+      >
+        <div
+          className="w-full flex justify-center origin-bottom scale-y-[1.28] sm:scale-y-[1.18] md:scale-y-[1.1]"
+        >
+          <div
+            ref={giantBrandRef}
+            className="font-sans font-black uppercase text-[var(--gsap-green)] cursor-pointer leading-[0.82] whitespace-nowrap"
+            style={{
+              letterSpacing: "-0.065em",
+              textShadow: "0 0 60px rgba(157, 255, 47, 0.22)",
+            }}
+          >
+            INAN LABS
           </div>
-          <p className="font-mono text-[var(--light)] opacity-30 text-xs tracking-widest">
-            © {new Date().getFullYear()} INAN INFINITES.
-          </p>
         </div>
       </div>
     </section>

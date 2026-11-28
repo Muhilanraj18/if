@@ -45,16 +45,17 @@ export default function TechMarquee() {
   useGSAP(
     () => {
       if (!headingRef.current) return;
+      const isMobile = typeof window !== "undefined" && window.innerWidth < 768;
 
       gsap.from(headingRef.current, {
         opacity: 0,
-        y: 30,
-        duration: 0.9,
+        y: isMobile ? 20 : 30,
+        duration: isMobile ? 0.65 : 0.9,
         ease: "power3.out",
         scrollTrigger: {
           trigger: headingRef.current,
-          start: "top 85%",
-          toggleActions: "play none none reverse",
+          start: "top 92%",
+          once: true,
         },
       });
     },
@@ -108,7 +109,7 @@ export default function TechMarquee() {
           className="font-mono text-xs tracking-[0.35em] uppercase font-bold mb-3"
           style={{ color: "var(--gsap-green)" }}
         >
-          // Our Stack
+          {"// Our Stack"}
         </p>
         <h2
           className="font-sans font-black uppercase text-[var(--light)]"
@@ -140,7 +141,7 @@ export default function TechMarquee() {
       </div>
 
       {/* ── SVG Path Marquee ── */}
-      <div className="relative z-10" style={{ height: "340px" }}>
+      <div className="relative z-10 h-[260px] sm:h-[340px]">
         <MarqueeAlongSvgPath
           path={WAVE_PATH}
           viewBox="0 0 996 330"

@@ -17,11 +17,11 @@ import Logo from "@/components/ui/Logo";
 gsap.registerPlugin(ScrollTrigger);
 
 const navLinks = [
-  { href: "#services", label: "Work",    num: "01" },
-  { href: "#work",     label: "About",   num: "02" },
-  { href: "#build",    label: "Studio",  num: "03" },
-  { href: "#about",    label: "Journal", num: "04" },
-  { href: "#contact",  label: "Contact", num: "05" },
+  { href: "#services",   label: "Services",      num: "01" },
+  { href: "#process",    label: "How We Build",  num: "02" },
+  { href: "#impact",     label: "Outcomes",      num: "03" },
+  { href: "#playground", label: "Possibilities", num: "04" },
+  { href: "#contact",    label: "Contact",       num: "05" },
 ];
 
 interface NavbarProps {
@@ -135,19 +135,19 @@ export default function Navbar({ visible }: NavbarProps) {
 
     const tl = gsap.timeline({ paused: true })
       .set(overlayRef.current, { pointerEvents: "auto" })
-      // Morph SVG hamburger into X
+      // Morph SVG hamburger into clean centered X
       .to(barMidRef.current, {
         opacity: 0,
-        duration: 0.15,
+        duration: 0.12,
         ease: "power2.in",
       }, 0)
       .to(barTopRef.current, {
-        attr: { x1: 4, y1: 4, x2: 12, y2: 12 },
+        attr: { x1: 4.5, y1: 4.5, x2: 13.5, y2: 13.5 },
         duration: 0.28,
         ease: "power3.inOut",
       }, 0)
       .to(barBotRef.current, {
-        attr: { x1: 12, y1: 4, x2: 4, y2: 12 },
+        attr: { x1: 13.5, y1: 4.5, x2: 4.5, y2: 13.5 },
         duration: 0.28,
         ease: "power3.inOut",
       }, 0)
@@ -265,7 +265,7 @@ export default function Navbar({ visible }: NavbarProps) {
               background: "linear-gradient(90deg, transparent, rgba(255,255,255,0.6) 30%, rgba(255,255,255,0.9) 50%, rgba(255,255,255,0.6) 70%, transparent)",
             }}
           />
-          <a href="#top" onClick={(e) => handleNavClick(e, "#hero")} className="shrink-0 relative z-10">
+          <a href="#hero" onClick={(e) => handleNavClick(e, "#hero")} className="shrink-0 relative z-10" aria-label="Inan Labs home">
             <Logo size={34} variant="cream" markOnly />
           </a>
           <ul className="flex items-center gap-7 relative z-10" role="list">
@@ -275,7 +275,6 @@ export default function Navbar({ visible }: NavbarProps) {
                   href={link.href}
                   onClick={(e) => handleNavClick(e, link.href)}
                   className="font-sans text-xs tracking-[0.18em] uppercase text-[var(--light)] opacity-60 hover:opacity-100 transition-all duration-300 hover:drop-shadow-[0_0_8px_rgba(157,255,47,0.5)]"
-                  data-cursor="magnetic"
                 >
                   {link.label}
                 </a>
@@ -287,7 +286,6 @@ export default function Navbar({ visible }: NavbarProps) {
               href="#contact"
               onClick={(e) => handleNavClick(e, "#contact")}
               className="clay-btn px-5 py-2 text-xs"
-              data-cursor="magnetic"
             >
               <span>Get in touch</span>
             </a>
@@ -295,60 +293,55 @@ export default function Navbar({ visible }: NavbarProps) {
         </nav>
       </div>
 
-      {/* ── MOBILE FIXED NAVBAR (Hidden on desktop) ── */}
+      {/* ── MOBILE FIXED NAVBAR (Centered wrapper keeps GSAP y animations aligned) ── */}
       <div className="md:hidden">
-        <header
-          ref={islandRef}
-          className="island"
-          style={{ opacity: 0, visibility: "hidden" }}
-          aria-label="Mobile navigation"
-        >
-          {/* Brand mark & title */}
-          <a
-            href="#top"
-            onClick={(e) => handleNavClick(e, "#hero")}
-            className="island-brand"
-            aria-label="Inan Infinites home"
+        <div className="fixed top-3.5 inset-x-0 z-[80] px-3 flex justify-center pointer-events-none">
+          <header
+            ref={islandRef}
+            className="island pointer-events-auto"
+            style={{ opacity: 0, visibility: "hidden" }}
+            aria-label="Mobile navigation"
           >
-            <Logo size={24} variant="cream" markOnly />
-            <span className="island-brand-text">INAN</span>
-          </a>
-
-          {/* Actions: Quick contact pill + Toggle */}
-          <div className="island-actions">
+            {/* Brand logo mark only */}
             <a
-              href="#contact"
-              onClick={(e) => handleNavClick(e, "#contact")}
-              className="island-cta"
+              href="#hero"
+              onClick={(e) => handleNavClick(e, "#hero")}
+              className="island-brand shrink-0"
+              aria-label="Inan Labs home"
             >
-              Contact
+              <Logo size={26} variant="cream" markOnly />
             </a>
 
-            <button
-              ref={btnRef}
-              className="menu-btn"
-              id="menuToggle"
-              aria-expanded="false"
-              aria-controls="menu-overlay"
-              aria-label="Open navigation menu"
-              onClick={toggle}
-            >
-              <div className="button-cont">
-                <svg
-                  width="16"
-                  height="16"
-                  viewBox="0 0 16 16"
-                  fill="none"
-                  aria-hidden="true"
-                >
-                  <line ref={barTopRef} x1="2" y1="5"  x2="14" y2="5"  stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
-                  <line ref={barMidRef} x1="2" y1="8"  x2="14" y2="8"  stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
-                  <line ref={barBotRef} x1="2" y1="11" x2="14" y2="11" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
-                </svg>
-              </div>
-            </button>
-          </div>
-        </header>
+            {/* Actions: Quick contact pill + Clean burger toggle */}
+            <div className="island-actions">
+              <a
+                href="#contact"
+                onClick={(e) => handleNavClick(e, "#contact")}
+                className="island-cta"
+              >
+                Contact
+              </a>
+
+              <button
+                ref={btnRef}
+                className="menu-btn"
+                id="menuToggle"
+                aria-expanded="false"
+                aria-controls="menu-overlay"
+                aria-label="Open navigation menu"
+                onClick={toggle}
+              >
+                <div className="button-cont">
+                  <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+                    <line ref={barTopRef} x1="3" y1="5.5"  x2="15" y2="5.5"  stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" />
+                    <line ref={barMidRef} x1="5" y1="9"    x2="15" y2="9"    stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" opacity="0.65" />
+                    <line ref={barBotRef} x1="3" y1="12.5" x2="15" y2="12.5" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" />
+                  </svg>
+                </div>
+              </button>
+            </div>
+          </header>
+        </div>
 
         {/* Backdrop overlay & Dropdown Panel */}
         <div
@@ -365,40 +358,42 @@ export default function Navbar({ visible }: NavbarProps) {
             className="menu-backdrop"
             onClick={() => { if (isOpenRef.current) toggle(); }}
           />
-          <div ref={panelRef} className="menu-panel">
-            <nav aria-label="Mobile menu links">
-              {navLinks.map((link, i) => (
+          <div className="fixed top-[4.85rem] inset-x-0 z-[85] px-3 flex justify-center pointer-events-none">
+            <div ref={panelRef} className="menu-panel">
+              <nav aria-label="Mobile menu links" className="flex flex-col">
+                {navLinks.map((link, i) => (
+                  <a
+                    key={link.href}
+                    ref={(el) => { if (el) linkRefs.current[i] = el; }}
+                    className="menu-link"
+                    href={link.href}
+                    tabIndex={-1}
+                    onClick={(e) => handleNavClick(e, link.href)}
+                  >
+                    <span>{link.label}</span>
+                    <span className="link-num">{link.num}</span>
+                  </a>
+                ))}
+              </nav>
+
+              <div className="menu-footer">
                 <a
-                  key={link.href}
-                  ref={(el) => { if (el) linkRefs.current[i] = el; }}
-                  className="menu-link"
-                  href={link.href}
+                  href="#contact"
+                  onClick={(e) => handleNavClick(e, "#contact")}
+                  className="clay-btn w-full py-3.5 text-xs flex items-center justify-center gap-2"
                   tabIndex={-1}
-                  onClick={(e) => handleNavClick(e, link.href)}
                 >
-                  <span>{link.label}</span>
-                  <span className="link-num">{link.num}</span>
+                  <span>Get in touch</span>
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <line x1="5" y1="12" x2="19" y2="12" />
+                    <polyline points="12 5 19 12 12 19" />
+                  </svg>
                 </a>
-              ))}
-            </nav>
 
-            <div className="menu-footer">
-              <a
-                href="#contact"
-                onClick={(e) => handleNavClick(e, "#contact")}
-                className="clay-btn w-full py-3 text-xs flex items-center justify-center gap-2"
-                tabIndex={-1}
-              >
-                <span>Get in touch</span>
-                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                  <line x1="5" y1="12" x2="19" y2="12" />
-                  <polyline points="12 5 19 12 12 19" />
-                </svg>
-              </a>
-
-              <div className="menu-footer-meta">
-                <span>Zurich • Tokyo • Global</span>
-                <span className="text-[var(--gsap-green)]">Open for Q3</span>
+                <div className="menu-footer-meta">
+                  <span>Nagercoil • Tamil Nadu</span>
+                  <span className="text-[var(--gsap-green)]">Inan Labs</span>
+                </div>
               </div>
             </div>
           </div>

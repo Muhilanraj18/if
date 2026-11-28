@@ -1,15 +1,9 @@
 /**
- * Manifesto Section — Chapter 2: Minimalism
- * 
- * Three pinned scroll steps: "Innovate." / "Inspire." / "Infinite."
- * One line per screen-height of scroll travel, revealed sequentially.
- * DrawSVG animated underline draws under each word as it appears.
- * 
- * Patterns:
- * - gsap-scrolltrigger skill: pinned timeline with scrub, top-level ScrollTrigger
- * - gsap-timeline skill: position parameter controls per-line timing
- * - gsap-core skill: autoAlpha for true visibility toggle
- * - gsap-plugins skill: DrawSVGPlugin for animated underline
+ * Manifesto (Scroll Light-Up Text) — Inan Labs
+ *
+ * Words start at low opacity (0.16) over a mild ambient background glow
+ * and illuminate progressively to full brightness as the user scrolls.
+ * Runs identically on desktop and mobile.
  */
 
 "use client";
@@ -18,74 +12,74 @@ import React, { useRef } from "react";
 import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { DrawSVGPlugin } from "gsap/DrawSVGPlugin";
+import { SplitText } from "gsap/SplitText";
 
-gsap.registerPlugin(ScrollTrigger, DrawSVGPlugin);
-
-const WORDS = [
-  { word: "Innovate.", sub: "We challenge the status quo — building products that didn't exist yesterday.", color: "var(--gsap-green)" },
-  { word: "Inspire.",  sub: "Our work moves people, teams, and entire industries forward.",                 color: "var(--gsap-purple)" },
-  { word: "Infinite.", sub: "There is no ceiling. Only the next problem worth solving.",                   color: "var(--gsap-teal)" },
-];
+gsap.registerPlugin(ScrollTrigger, SplitText);
 
 export default function Manifesto() {
-  const sectionRef   = useRef<HTMLElement>(null);
-  const containerRef = useRef<HTMLDivElement>(null);
+  const sectionRef = useRef<HTMLElement>(null);
+  const textRef = useRef<HTMLParagraphElement>(null);
+  const glowRef = useRef<HTMLDivElement>(null);
 
   useGSAP(
     () => {
-      if (!containerRef.current) return;
+      if (!textRef.current || !sectionRef.current) return;
 
-      const lines       = containerRef.current.querySelectorAll<HTMLElement>(".manifesto-line");
-      const underlines  = containerRef.current.querySelectorAll<SVGPathElement>(".manifesto-underline");
-      if (!lines.length) return;
+      const split = new SplitText(textRef.current, { type: "words" });
+      if (!split.words.length) return;
 
-      // Set initial states
-      gsap.set(lines, { autoAlpha: 0, y: 30 });
-      // DrawSVG: start each underline fully hidden (0% to 0%)
-      gsap.set(underlines, { drawSVG: "0% 0%" });
+      const mm = gsap.matchMedia();
 
-      const tl = gsap.timeline({
-        scrollTrigger: {
-          trigger: sectionRef.current,
-          start:   "top top",
-          end:     `+=${lines.length * 120}vh`,
-          pin:     true,
-          pinSpacing: true,
-          scrub:   1.5,
+      gsap.set(split.words, { opacity: 0.16 });
+      if (glowRef.current) {
+        gsap.set(glowRef.current, { opacity: 0.35, scale: 0.9 });
+      }
+
+      mm.add(
+        {
+          isMobile: "(max-width: 767px)",
+          isDesktop: "(min-width: 768px)",
         },
-        defaults: { ease: "power2.inOut" },
-      });
+        (ctx) => {
+          const { isMobile } = ctx.conditions ?? { isMobile: false };
 
-      lines.forEach((line, i) => {
-        const offset    = i / lines.length;
-        const outOffset = (i + 0.7) / lines.length;
-        const underline = underlines[i];
+          const tl = gsap.timeline({
+            scrollTrigger: {
+              trigger: sectionRef.current,
+              start: isMobile ? "top 82%" : "top 72%",
+              end: isMobile ? "bottom 58%" : "bottom 55%",
+              scrub: isMobile ? 0.6 : 1,
+            },
+          });
 
-        // Fade in with scale
-        tl.fromTo(line,
-          { autoAlpha: 0, y: 40, scale: 1.05 },
-          { autoAlpha: 1, y: 0,  scale: 1,    duration: 0.2 },
-          offset
-        );
-
-        // Draw the underline (DrawSVG: 0%→100%)
-        if (underline) {
-          tl.fromTo(underline,
-            { drawSVG: "0% 0%" },
-            { drawSVG: "0% 100%", duration: 0.18, ease: "power3.out" },
-            offset + 0.06
+          tl.to(
+            split.words,
+            {
+              opacity: 1,
+              stagger: isMobile ? 0.055 : 0.08,
+              ease: "none",
+            },
+            0
           );
-        }
 
-        // Fade out before next word
-        if (i < lines.length - 1) {
-          tl.to(line,      { autoAlpha: 0, y: -40, scale: 0.95, duration: 0.15 }, outOffset);
-          if (underline) {
-            tl.to(underline, { drawSVG: "100% 100%", duration: 0.12, ease: "power2.in" }, outOffset);
+          if (glowRef.current) {
+            tl.to(
+              glowRef.current,
+              {
+                opacity: 0.9,
+                scale: 1.08,
+                ease: "none",
+              },
+              0
+            );
           }
         }
-      });
+      );
+
+      return () => {
+        mm.revert();
+        split.revert();
+      };
     },
     { scope: sectionRef }
   );
@@ -94,65 +88,45 @@ export default function Manifesto() {
     <section
       ref={sectionRef}
       id="manifesto"
-      className="section-container bg-cream"
-      aria-label="Manifesto — Innovate, Inspire, Infinite"
-      style={{ minHeight: "100vh" }}
+      className="section-container relative bg-[var(--dark)] py-28 sm:py-36 px-5 sm:px-8 overflow-hidden flex items-center justify-center"
+      aria-label="Inan Labs Manifesto"
     >
+      {/* Subtle architectural grid */}
+      <div className="absolute inset-0 gsap-grid-bg opacity-15 pointer-events-none" />
+
+      {/* Mild ambient background glow that gently brightens on scroll */}
       <div
-        ref={containerRef}
-        className="min-h-screen flex flex-col items-center justify-center text-center px-6"
-      >
-        {WORDS.map(({ word, sub, color }) => (
-          <div
-            key={word}
-            className="manifesto-line absolute inset-0 flex flex-col items-center justify-center px-6"
-            aria-label={word}
-          >
-            {/* Decorative diamond above */}
-            <span
-              className="block text-navy/20 text-xl mb-8 tracking-[3em]"
-              aria-hidden="true"
-            >
-              ◆
-            </span>
+        ref={glowRef}
+        className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[85vw] max-w-[820px] h-[340px] sm:h-[420px] rounded-full pointer-events-none"
+        style={{
+          background:
+            "radial-gradient(ellipse at center, rgba(157, 255, 47, 0.14) 0%, rgba(0, 229, 201, 0.07) 45%, transparent 72%)",
+          filter: "blur(64px)",
+        }}
+        aria-hidden="true"
+      />
 
-            <div className="relative inline-block">
-              <h2
-                className="font-serif text-navy"
-                style={{
-                  fontSize: "clamp(4rem, 12vw, 10rem)",
-                  fontWeight: 700,
-                  letterSpacing: "-0.03em",
-                  lineHeight: 0.95,
-                }}
-              >
-                {word}
-              </h2>
+      <div className="relative z-10 max-w-5xl mx-auto text-center">
+        <p className="font-mono text-xs sm:text-sm tracking-[0.32em] uppercase text-[var(--gsap-green)] font-bold mb-8">
+          INNOVATE ◆ INSPIRE ◆ INFINITE
+        </p>
 
-              {/* DrawSVG underline — drawn in with GSAP */}
-              <svg
-                className="absolute left-0 w-full overflow-visible pointer-events-none"
-                style={{ bottom: "-8px", height: "6px" }}
-                viewBox="0 0 400 6"
-                preserveAspectRatio="none"
-                aria-hidden="true"
-              >
-                <path
-                  className="manifesto-underline"
-                  d="M0,3 C50,1 100,5 150,3 C200,1 250,5 300,3 C350,1 380,4 400,3"
-                  fill="none"
-                  stroke={color}
-                  strokeWidth="3"
-                  strokeLinecap="round"
-                />
-              </svg>
-            </div>
-
-            <p className="font-sans text-navy/55 mt-10 max-w-md text-base md:text-lg leading-relaxed">
-              {sub}
-            </p>
-          </div>
-        ))}
+        <p
+          ref={textRef}
+          className="font-sans font-black uppercase text-[var(--light)] leading-[1.15] tracking-tight"
+          style={{
+            fontSize: "clamp(1.85rem, 4.8vw, 3.6rem)",
+            letterSpacing: "-0.03em",
+          }}
+        >
+          At{" "}
+          <span className="text-[var(--gsap-green)]">Inan Labs</span>, we turn ambitious
+          ideas into{" "}
+          <span className="text-[var(--gsap-teal)]">SEO growth</span>, high-speed web
+          platforms, mobile apps, billing software, custom software,{" "}
+          <span className="text-[var(--gsap-green)]">SaaS &amp; PaaS</span> systems built
+          to scale.
+        </p>
       </div>
     </section>
   );
